@@ -15,6 +15,28 @@
 
 ![Milo 与参考照片](docs/milo-vs-reference.png)
 
+
+## 安装（给同事）
+
+**Windows（推荐，免编译）** — [下载 MiloPaws-windows-x64.zip](https://github.com/BTFzds/MiloPaws/releases/latest)
+
+1. 解压到 `%LOCALAPPDATA%\Programs\MiloPaws`
+2. 双击 `7paws.exe`，猫出现在屏幕右下角
+3. 右键小猫或托盘图标 → 设置 / 换花色 / 退出
+
+**macOS** — 目前没有预编译包，需要本地构建：
+
+```bash
+xcode-select --install                       # 一次即可
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+git clone https://github.com/BTFzds/MiloPaws.git && cd MiloPaws
+pnpm install
+pnpm tauri build                             # 产物在 src-tauri/target/release/bundle/macos/
+cp -R src-tauri/target/release/bundle/macos/MiloPaws.app /Applications/
+```
+
+**自定义花色**：设置 → 外观 → 花色配色 → `自定义花色…`，打开设计台拖滑杆调形状、直接在贴图上画颜色（默认左右对称），保存后写进 `7paws` 数据目录，下次启动生效。
+
 ## 快速开始
 
 ```bash
