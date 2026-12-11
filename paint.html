@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Milo 手绘配色</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px; display: flex; gap: 22px; align-items: flex-start;
+      font: 14px/1.5 "Microsoft YaHei", system-ui, sans-serif; background: #faf9f6; color: #1d1c1a;
+    }
+    h1 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+    #frame { width: 400px; height: 400px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    button, select {
+      font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid #d8d3c6; background: #fff; cursor: pointer;
+    }
+    button:hover { background: #f3efe4; }
+    button.on { background: #1d1c1a; color: #fff; border-color: #1d1c1a; }
+    .swatches { display: flex; gap: 6px; }
+    .sw { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbc5b5; cursor: pointer; }
+    .maps { display: flex; gap: 18px; }
+    .map { position: relative; }
+    .map canvas { width: 300px; height: 300px; border-radius: 10px; border: 1px solid #e2ded3; touch-action: none; cursor: crosshair; }
+    .map .hint {
+      position: absolute; top: 4px; font-size: 11px; color: #7d7768; pointer-events: none;
+    }
+    .guide { position: absolute; top: 0; bottom: 16px; width: 1px; background: rgba(0,0,0,.18); pointer-events: none; }
+    .guide span { position: absolute; top: 4px; left: 3px; font-size: 10px; color: #7d7768; white-space: nowrap; }
+    .label { margin: 6px 0 4px; color: #6b675d; font-size: 12px; }
+    .tip { color: #85806f; font-size: 12px; max-width: 300px; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Milo 手绘配色</h1>
+    <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
+    <p class="tip">左边是实时预览。右边两张是猫的贴图：<b>头部</b>和<b>身体</b>，正面在中间偏左（标了「正面」那条线）。画完自动生效，也会记在本机。</p>
+  </div>
+
+  <div>
+    <div class="toolbar">
+      <div class="swatches" id="swatches"></div>
+      <input id="color" type="color" value="#f4f0e8" title="自定义颜色" />
+      <label>笔刷 <input id="size" type="range" min="4" max="60" step="1" value="18" /></label>
+      <button id="eraser">橡皮</button>
+      <button id="reset">清除手绘</button>
+      <button id="export">导出 PNG</button>
+    </div>
+
+    <div class="maps">
+      <div class="map">
+        <div class="label">头部贴图</div>
+        <canvas id="head" width="512" height="512"></canvas>
+        <div class="hint">鼻子在中间，后脑在右边</div>
+        <div class="guide" style="left:25%"><span>正面</span></div>
+        <div class="guide" style="left:75%"><span>背面</span></div>
+      </div>
+      <div class="map">
+        <div class="label">身体贴图</div>
+        <canvas id="body" width="512" height="512"></canvas>
+        <div class="hint">胸口在中间偏左</div>
+        <div class="guide" style="left:25%"><span>正面</span></div>
+        <div class="guide" style="left:75%"><span>背面</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const frame = document.getElementById("frame");
+    const headCanvas = document.getElementById("head");
+    const bodyCanvas = document.getElementById("body");
+    const colorInput = document.getElementById("color");
+    const sizeInput = document.getElementById("size");
+    const eraserBtn = document.getElementById("eraser");
+
+    const PALETTE = ["#121113", "#f4f0e8", "#8f7370", "#c8a94a", "#2b2321", "#e9973f", "#c26a1f"];
+    const state = { color: "#f4f0e8", eraser: false, head: false, body: false, baseHead: null, baseBody: null };
+
+    const ctxHead = headCanvas.getContext("2d");
+    const ctxBody = bodyCanvas.getContext("2d");
+    const baseHead = document.createElement("canvas");
+    const baseBody = document.createElement("canvas");
+    baseHead.width = baseBody.width = 512;
+    baseHead.height = baseBody.height = 512;
+
+    for (const [i, hex] of PALETTE.entries()) {
+      const el = document.createElement("span");
+      el.className = "sw";
+      el.style.background = hex;
+      el.title = hex;
+      el.onclick = () => { colorInput.value = hex; state.color = hex; };
+      document.getElementById("swatches").appendChild(el);
+      if (i === 0) el.onclick();
+    }
+    colorInput.oninput = () => { state.color = colorInput.value; };
+    eraserBtn.onclick = () => {
+      state.eraser = !state.eraser;
+      eraserBtn.classList.toggle("on", state.eraser);
+    };
+
+    function reply(type, payload) {
+      frame.contentWindow?.postMessage({ type, ...payload }, "*");
+    }
+
+    function compose(canvas, ctx, base) {
+      ctx.clearRect(0, 0, 512, 512);
+      if (base) ctx.drawImage(base, 0, 0);
+    }
+
+    // paint layer lives in an offscreen canvas so "eraser" reveals the procedural coat
+    const paintHead = document.createElement("canvas");
+    const paintBody = document.createElement("canvas");
+    paintHead.width = paintBody.width = 512;
+    paintHead.height = paintBody.height = 512;
+    const paintHeadCtx = paintHead.getContext("2d");
+    const paintBodyCtx = paintBody.getContext("2d");
+
+    function redraw(which) {
+      const display = which === "head" ? ctxHead : ctxBody;
+      const base = which === "head" ? state.baseHead : state.baseBody;
+      const layer = which === "head" ? paintHead : paintBody;
+      display.clearRect(0, 0, 512, 512);
+      if (base) display.drawImage(base, 0, 0);
+      display.drawImage(layer, 0, 0);
+    }
+
+    function send() {
+      reply("milo-paint", { head: paintHead.toDataURL("image/png"), body: paintBody.toDataURL("image/png") });
+    }
+
+    function attach(canvas, which) {
+      let drawing = false;
+      const paintCtx = which === "head" ? paintHeadCtx : paintBodyCtx;
+      const toTex = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) * 512 / r.width, y: (ev.clientY - r.top) * 512 / r.height };
+      };
+      const stroke = (ev) => {
+        if (!drawing) return;
+        const { x, y } = toTex(ev);
+        const radius = Number(sizeInput.value) / 2;
+        paintCtx.globalCompositeOperation = state.eraser ? "destination-out" : "source-over";
+        paintCtx.fillStyle = state.color;
+        paintCtx.beginPath();
+        paintCtx.arc(x, y, radius, 0, Math.PI * 2);
+        paintCtx.fill();
+        redraw(which);
+        scheduleSend();
+      };
+      canvas.addEventListener("pointerdown", (ev) => {
+        drawing = true;
+        canvas.setPointerCapture(ev.pointerId);
+        stroke(ev);
+      });
+      canvas.addEventListener("pointermove", stroke);
+      canvas.addEventListener("pointerup", () => { drawing = false; send(); });
+      canvas.addEventListener("pointerleave", () => { if (drawing) { drawing = false; send(); } });
+    }
+    attach(headCanvas, "head");
+    attach(bodyCanvas, "body");
+
+    let sendTimer = 0;
+    function scheduleSend() {
+      if (sendTimer) return;
+      sendTimer = window.setTimeout(() => { sendTimer = 0; send(); }, 180);
+    }
+
+    document.getElementById("reset").onclick = () => {
+      paintHeadCtx.clearRect(0, 0, 512, 512);
+      paintBodyCtx.clearRect(0, 0, 512, 512);
+      redraw("head");
+      redraw("body");
+      reply("milo-paint-clear", {});
+      try { localStorage.removeItem("milo-paint"); } catch { /* ignore */ }
+    };
+
+    document.getElementById("export").onclick = () => {
+      const pack = { head: paintHead.toDataURL("image/png"), body: paintBody.toDataURL("image/png") };
+      const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "milo-paint.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || data.type !== "milo-textures") return;
+      const load = (src) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+      Promise.all([load(data.head), load(data.body)]).then(([h, b]) => {
+        if (h) { baseHead.getContext("2d").drawImage(h, 0, 0); state.baseHead = baseHead; }
+        if (b) { baseBody.getContext("2d").drawImage(b, 0, 0); state.baseBody = baseBody; }
+        redraw("head");
+        redraw("body");
+      });
+    });
+
+    frame.addEventListener("load", () => {
+      setTimeout(() => reply("milo-need-textures", {}), 600);
+    });
+  </script>
+</body>
+</html>
