@@ -398,9 +398,11 @@ function paintCoat(c) {
     lump(h, 0.250 + 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, -0.05, 0.06, 2.4);
     lump(h, 0.250, 0.180 + fy, 0.074 * fw, 0.074 * fh, chin, 0.00, 0.06, 4.4);
     // 正开脸 blaze: straight up the bridge, widening towards the forehead
-    lump(h, 0.250, 0.330 + fy, 0.030 * zw, 0.070 * zl, blaze, 0.00, 0.05, 3.7);
-    lump(h, 0.250, 0.430 + fy, 0.024 * zw, 0.052 * zl, blaze, 0.00, 0.05, 6.1);
-    lump(h, 0.250, 0.500 + fy, 0.018 * zw, 0.034 * zl, blaze, 0.00, 0.05, 8.3);
+    // 正开脸: a long, clearly visible blaze running from the nose up past the brow
+    lump(h, 0.250, 0.325 + fy, 0.042 * zw, 0.090 * zl, blaze, 0.00, 0.05, 3.7);
+    lump(h, 0.250, 0.450 + fy, 0.034 * zw, 0.080 * zl, blaze, 0.00, 0.05, 6.1);
+    lump(h, 0.250, 0.565 + fy, 0.026 * zw, 0.062 * zl, blaze, 0.00, 0.05, 8.3);
+    lump(h, 0.250, 0.655 + fy, 0.016 * zw, 0.040 * zl, blaze, 0.00, 0.05, 9.7);
     if ('filter' in h) h.filter = 'none';
   }
   if (c.mask) {
