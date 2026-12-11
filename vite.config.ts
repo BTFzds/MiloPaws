@@ -8,6 +8,8 @@ export default defineConfig({
         main: "index.html",
         settings: "settings.html",
         reminder: "reminder.html",
+      design: "design.html",
+      preview: "preview.html",
       },
     },
   },
