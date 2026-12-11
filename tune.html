@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Milo 调参</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; gap: 24px; padding: 24px;
+      font: 14px/1.5 "Microsoft YaHei", system-ui, sans-serif;
+      background: #faf9f6; color: #1d1c1a;
+    }
+    #stage { flex: 0 0 auto; }
+    #frame { width: 420px; height: 420px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; }
+    h1 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+    #panel { flex: 1 1 auto; max-width: 520px; }
+    .row { display: grid; grid-template-columns: 96px 1fr 58px; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .row label { color: #6b675d; }
+    .row output { text-align: right; font-variant-numeric: tabular-nums; color: #3a3730; }
+    input[type="range"] { width: 100%; accent-color: #d9a13a; }
+    .presets { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+    button {
+      font: inherit; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+      border: 1px solid #d8d3c6; background: #fff;
+    }
+    button:hover { background: #f3efe4; }
+    pre {
+      margin: 0; padding: 12px; border-radius: 10px; background: #1d1c1a; color: #f2efe5;
+      font-size: 12px; overflow: auto; max-height: 120px;
+    }
+    .hint { color: #85806f; font-size: 12px; margin: 10px 0 0; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <h1>Milo 实时调参</h1>
+    <iframe id="frame" title="cat preview"></iframe>
+    <p class="hint">拖动滑杆猫会立刻变。满意后把下面的参数发给我，我写进花色里。</p>
+  </div>
+
+  <div id="panel">
+    <div class="row"><label for="faceW">脸白宽度</label><input id="faceW" type="range" min="0.5" max="2" step="0.02" value="1" /><output></output></div>
+    <div class="row"><label for="faceH">脸白高度</label><input id="faceH" type="range" min="0.5" max="1.8" step="0.02" value="1" /><output></output></div>
+    <div class="row"><label for="faceY">脸白上下</label><input id="faceY" type="range" min="-0.08" max="0.08" step="0.005" value="0" /><output></output></div>
+    <div class="row"><label for="blazeW">开脸宽度</label><input id="blazeW" type="range" min="0.3" max="2.2" step="0.02" value="1" /><output></output></div>
+    <div class="row"><label for="blazeL">开脸长度</label><input id="blazeL" type="range" min="0.4" max="1.8" step="0.02" value="1" /><output></output></div>
+    <div class="row"><label for="bibW">胸兜宽度</label><input id="bibW" type="range" min="0.5" max="1.9" step="0.02" value="1" /><output></output></div>
+    <div class="row"><label for="bibDepth">肚子深浅</label><input id="bibDepth" type="range" min="0.2" max="1.8" step="0.02" value="1" /><output></output></div>
+    <div class="row"><label for="sockTop">袜子高度</label><input id="sockTop" type="range" min="0.05" max="0.75" step="0.01" value="0.46" /><output></output></div>
+
+    <div class="presets">
+      <button id="allWhite">全白前腿</button>
+      <button id="socks">黑腿白袜</button>
+      <button id="bigFace">大白脸</button>
+      <button id="reset">还原</button>
+    </div>
+
+    <pre id="json"></pre>
+  </div>
+
+  <script>
+    const ids = ["faceW", "faceH", "faceY", "blazeW", "blazeL", "bibW", "bibDepth", "sockTop"];
+    const defaults = { faceW: 1, faceH: 1, faceY: 0, blazeW: 1, blazeL: 1, bibW: 1, bibDepth: 1, sockTop: 0.46 };
+    const frame = document.getElementById("frame");
+    const out = document.getElementById("json");
+
+    function read() {
+      const shape = {};
+      for (const id of ids) shape[id] = Number(document.getElementById(id).value);
+      return shape;
+    }
+
+    function render() {
+      const shape = read();
+      for (const id of ids) {
+        const input = document.getElementById(id);
+        input.parentElement.querySelector("output").textContent = shape[id];
+      }
+      const url = `index.html?previewCoat=milo&shape=${encodeURIComponent(JSON.stringify(shape))}`;
+      if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+      out.textContent = JSON.stringify(shape, null, 2);
+    }
+
+    function set(values) {
+      for (const [k, v] of Object.entries(values)) document.getElementById(k).value = v;
+      render();
+    }
+
+    for (const id of ids) document.getElementById(id).addEventListener("input", render);
+    document.getElementById("allWhite").onclick = () => set({ sockTop: 0.08 });
+    document.getElementById("socks").onclick = () => set({ sockTop: 0.5 });
+    document.getElementById("bigFace").onclick = () => set({ faceW: 1.55, faceH: 1.25, bibW: 1.15 });
+    document.getElementById("reset").onclick = () => set(defaults);
+    render();
+  </script>
+</body>
+</html>
