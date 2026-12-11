@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Milo preview</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f6d97a; }
+    #host { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="host"></div>
+  <script src="/vendor/three.min.js"></script>
+  <script src="/vendor/7paws.js"></script>
+  <script>
+    // Minimal preview used by the design window: renders the cat and accepts
+    // paint / shape messages, without any of the desktop-pet plumbing.
+    const api = window.createCat(document.getElementById("host"), {
+      coat: "milo",
+      sleepMinutes: 9999,
+      idleActions: true,
+    });
+
+    // start from the coat the app ships with, so the designer edits what you see on the desktop
+    api.setPaint({ head: "/coats/milo-head.png", body: "/coats/milo-body.png" });
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data.type !== "string") return;
+      if (data.type === "milo-need-textures") {
+        const textures = api.getTextures();
+        parent.postMessage({ type: "milo-textures", head: textures.head, body: textures.body }, "*");
+      } else if (data.type === "milo-paint") {
+        api.setPaint({ head: data.head, body: data.body });
+      } else if (data.type === "milo-paint-clear") {
+        api.setPaint(null);
+      } else if (data.type === "milo-shape" && data.shape) {
+        api.setOptions({ coatShape: data.shape });
+      }
+    });
+  </script>
+</body>
+</html>

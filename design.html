@@ -94,7 +94,7 @@
       </div>
 
       <div class="frame-box">
-        <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
+        <iframe id="frame" src="preview.html" title="cat preview"></iframe>
       </div>
       <p class="tip">
         左边是实时预览。右边是猫的贴图，点「正面放大」中间就是正脸/胸口。
@@ -516,7 +516,7 @@
     } catch { /* ignore */ }
 
     if (location.search.includes("fresh")) {
-      frame.src = "index.html?previewCoat=milo&fresh=1";
+      frame.src = "preview.html?fresh=1";
     }
     frame.addEventListener("load", () => {
       setTimeout(() => {
