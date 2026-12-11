@@ -7,41 +7,41 @@
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 16px 18px 24px; background: #faf9f6; color: #1d1c1a;
+      margin: 0; padding: 14px 16px 22px; background: #faf9f6; color: #1d1c1a;
       font: 14px/1.55 "Microsoft YaHei", system-ui, sans-serif;
     }
     header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    h1 { font-size: 15px; margin: 0 18px 0 0; font-weight: 600; }
+    h1 { font-size: 15px; margin: 0 14px 0 0; font-weight: 600; }
     .group { display: flex; align-items: center; gap: 6px; }
-    .group + .group { margin-left: 6px; padding-left: 12px; border-left: 1px solid #e6e1d4; }
+    .group + .group { margin-left: 4px; padding-left: 12px; border-left: 1px solid #e6e1d4; }
     button {
       font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid #d8d3c6;
-      background: #fff; cursor: pointer;
+      background: #fff; cursor: pointer; white-space: nowrap;
     }
     button:hover { background: #f3efe4; }
     button.on { background: #1d1c1a; color: #fff; border-color: #1d1c1a; }
-    input[type="range"] { accent-color: #d9a13a; }
+    input[type="range"] { accent-color: #d9a13a; width: 100px; }
     .swatches { display: flex; gap: 5px; }
     .sw {
       width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff;
       box-shadow: 0 0 0 1px #cbc5b5; cursor: pointer;
     }
-    main { display: flex; gap: 18px; align-items: flex-start; }
-    .side { flex: 0 0 auto; width: 380px; }
-    #frame { width: 380px; height: 380px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; display: block; }
+    main { display: flex; gap: 16px; align-items: flex-start; }
+    .side { flex: 0 0 auto; width: 360px; }
+    #frame { width: 360px; height: 360px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; display: block; }
     .tip { color: #85806f; font-size: 12px; margin: 10px 0 0; }
-    .maps { display: flex; gap: 18px; flex: 1 1 auto; }
+    .maps { display: flex; gap: 16px; flex: 1 1 auto; }
     .map { flex: 0 0 auto; }
     .map header { margin: 0 0 6px; gap: 8px; }
     .map h2 { font-size: 13px; margin: 0; font-weight: 600; color: #4a463c; }
-    .frame-wrap { position: relative; width: 420px; height: 420px; }
-    canvas { width: 420px; height: 420px; border: 1px solid #e2ded3; border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
+    .frame-wrap { position: relative; width: 400px; height: 400px; }
+    canvas { width: 400px; height: 400px; border: 1px solid #e2ded3; border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
     .grid { position: absolute; inset: 1px; pointer-events: none; border-radius: 12px; overflow: hidden; }
-    .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.16); }
-    .grid i.major { background: rgba(255,255,255,.32); }
+    .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.14); }
+    .grid i.major { background: rgba(255,255,255,.34); }
     .grid b { position: absolute; bottom: 4px; transform: translateX(-50%); font-size: 10px; color: #cfc9b8; font-weight: 400; }
     .hint { color: #85806f; font-size: 12px; margin-top: 6px; }
-    label { display: inline-flex; align-items: center; gap: 5px; }
+    label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -52,12 +52,17 @@
       <input id="color" type="color" value="#f4f0e8" title="自定义颜色" />
     </div>
     <div class="group">
-      <label>笔刷 <input id="size" type="range" min="6" max="80" step="1" value="28" /></label>
-      <label>羽化 <input id="feather" type="range" min="0" max="100" step="1" value="65" /></label>
+      <label>笔刷 <input id="size" type="range" min="6" max="90" step="1" value="34" /></label>
+      <label>羽化 <input id="feather" type="range" min="0" max="100" step="1" value="70" /></label>
+      <label>柔化 <input id="soften" type="range" min="0" max="40" step="1" value="14" /></label>
+    </div>
+    <div class="group">
+      <button id="symmetry" class="on">对称</button>
       <button id="eraser">橡皮</button>
     </div>
     <div class="group">
-      <button id="reset">清除手绘</button>
+      <button id="import">导入</button>
+      <button id="reset">清除</button>
       <button id="export">导出 PNG</button>
     </div>
   </header>
@@ -66,8 +71,8 @@
     <div class="side">
       <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
       <p class="tip">
-        左边是实时预览。右边是猫的贴图：<b>「正面放大」</b>后，中间就是胸口/正脸，画起来最直观。
-        笔画是羽化的，跟原生毛色叠在一起；橡皮擦掉的是手绘层，露出原本的花色。
+        左边是实时预览。右边是猫的贴图，点「正面放大」中间就是正脸/胸口。
+        开了<b>对称</b>后画左边右边会一起出现，画 Milo 这种正开脸最省事；<b>柔化</b>会把笔迹边缘再磨一遍。
       </p>
     </div>
 
@@ -99,24 +104,28 @@
   </main>
 
   <script>
+    const TEX = 512;
     const frame = document.getElementById("frame");
     const colorInput = document.getElementById("color");
     const sizeInput = document.getElementById("size");
     const featherInput = document.getElementById("feather");
+    const softenInput = document.getElementById("soften");
     const eraserBtn = document.getElementById("eraser");
+    const symmetryBtn = document.getElementById("symmetry");
 
     const PALETTE = ["#121113", "#f4f0e8", "#8f7370", "#c8a94a", "#2b2321", "#e9973f", "#c26a1f"];
-    const state = { color: "#f4f0e8", eraser: false, zoom: { head: 1, body: 1 } };
+    const state = { color: "#f4f0e8", eraser: false, symmetry: true, zoom: { head: 1, body: 1 } };
 
     const maps = {
       head: { canvas: document.getElementById("head"), grid: document.getElementById("gridHead") },
       body: { canvas: document.getElementById("body"), grid: document.getElementById("gridBody") },
     };
-    const TEX = 512;
-
-    const base = { head: null, body: null };      // procedural coat snapshot
-    const paintLayer = {};                        // user strokes (transparent)
+    const base = { head: null, body: null };
+    const paintLayer = {};
     const paintCtx = {};
+    const softCache = { head: null, body: null };
+    let dirty = { head: true, body: true };
+
     for (const which of ["head", "body"]) {
       const c = document.createElement("canvas");
       c.width = c.height = TEX;
@@ -138,18 +147,22 @@
       state.eraser = !state.eraser;
       eraserBtn.classList.toggle("on", state.eraser);
     };
+    symmetryBtn.classList.toggle("on", state.symmetry);
+    symmetryBtn.onclick = () => {
+      state.symmetry = !state.symmetry;
+      symmetryBtn.classList.toggle("on", state.symmetry);
+    };
 
     function hexToRgba(hex, alpha) {
       const n = parseInt(hex.slice(1), 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
     }
 
-    // ---- view: zoom around the front (u = 0.25) --------------------------------
+    // ---- view -----------------------------------------------------------------
     function viewOf(which) {
       const z = state.zoom[which];
       const width = TEX / z;
-      const x0 = 0.25 * TEX - width / 2;
-      return { z, x0, width };
+      return { z, x0: 0.25 * TEX - width / 2, width };
     }
 
     function drawGrid(which) {
@@ -179,29 +192,43 @@
       }
     }
 
+    /** Raw strokes, after the "柔化" blur is applied on a throwaway canvas. */
+    function softLayer(which) {
+      const blur = Number(softenInput.value) / 100 * 10;
+      if (blur < 0.15) return paintLayer[which];
+      if (!dirty[which] && softCache[which]) return softCache[which];
+      const tmp = document.createElement("canvas");
+      tmp.width = tmp.height = TEX;
+      const g = tmp.getContext("2d");
+      if ("filter" in g) g.filter = `blur(${blur.toFixed(2)}px)`;
+      g.drawImage(paintLayer[which], 0, 0);
+      softCache[which] = tmp;
+      dirty[which] = false;
+      return tmp;
+    }
+
     function redraw(which) {
       const { canvas } = maps[which];
       const ctx = canvas.getContext("2d");
       const { z, x0 } = viewOf(which);
       ctx.clearRect(0, 0, TEX, TEX);
-      ctx.imageSmoothingEnabled = true;
       ctx.save();
       ctx.scale(z, 1);
       ctx.translate(-x0, 0);
+      const layer = softLayer(which);
       for (const offset of [-TEX, 0, TEX]) {
-        const dx = offset;
-        if (base[which]) ctx.drawImage(base[which], dx, 0);
-        ctx.drawImage(paintLayer[which], dx, 0);
+        if (base[which]) ctx.drawImage(base[which], offset, 0);
+        ctx.drawImage(layer, offset, 0);
       }
       ctx.restore();
     }
 
-    function strokeDab(which, x, y, radius) {
+    // ---- brush ---------------------------------------------------------------
+    function stamp(which, x, y, radius) {
       const ctx = paintCtx[which];
       const feather = Number(featherInput.value) / 100;
-      const solid = state.eraser ? "destination-out" : "source-over";
-      ctx.globalCompositeOperation = solid;
-      if (feather < 0.02) {
+      ctx.globalCompositeOperation = state.eraser ? "destination-out" : "source-over";
+      if (feather < 0.03) {
         ctx.fillStyle = state.eraser ? "#000" : state.color;
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -209,19 +236,32 @@
         return;
       }
       const inner = radius * (1 - feather);
-      const grad = ctx.createRadialGradient(x, y, Math.max(0.5, inner), x, y, radius);
+      const grad = ctx.createRadialGradient(x, y, Math.max(0.4, inner), x, y, radius);
       if (state.eraser) {
         grad.addColorStop(0, "rgba(0,0,0,1)");
         grad.addColorStop(1, "rgba(0,0,0,0)");
       } else {
         grad.addColorStop(0, hexToRgba(state.color, 1));
-        grad.addColorStop(0.72, hexToRgba(state.color, 0.55));
+        grad.addColorStop(0.7, hexToRgba(state.color, 0.6));
         grad.addColorStop(1, hexToRgba(state.color, 0));
       }
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    /** Paint one point, mirrored about the front centre (u = 0.25) when symmetry is on. */
+    function dab(which, point, radius) {
+      const xs = [point.x];
+      if (state.symmetry) xs.push(0.5 * TEX - point.x);
+      for (const baseX of xs) {
+        for (const offset of [-TEX, 0, TEX]) {
+          const x = baseX + offset;
+          if (x < -radius || x > TEX + radius) continue;
+          stamp(which, x, point.y, radius);
+        }
+      }
     }
 
     function toTexture(which, event) {
@@ -237,42 +277,47 @@
       const { canvas } = maps[which];
       let drawing = false;
       let last = null;
-      const stamp = (point) => {
-        const radius = Number(sizeInput.value) / 2;
-        // paint on the wrap seam too, so strokes crossing u=0/1 stay continuous
-        for (const offset of [-TEX, 0, TEX]) {
-          const x = point.x + offset;
-          if (x < -radius || x > TEX + radius) continue;
-          strokeDab(which, x, point.y, radius);
-        }
-      };
+      let smooth = null;
       const step = (point) => {
         const radius = Number(sizeInput.value) / 2;
-        if (!last) { stamp(point); last = point; return; }
-        const dx = point.x - last.x;
-        const dy = point.y - last.y;
+        // ease the pointer so hand jitter does not turn into visible bumps
+        smooth = smooth ? { x: smooth.x * 0.4 + point.x * 0.6, y: smooth.y * 0.4 + point.y * 0.6 } : point;
+        if (!last) { dab(which, smooth, radius); last = smooth; return; }
+        const dx = smooth.x - last.x;
+        const dy = smooth.y - last.y;
         const dist = Math.hypot(dx, dy);
-        const spacing = Math.max(1.2, radius * 0.22);
+        const spacing = Math.max(0.7, radius * 0.12);
         const steps = Math.max(1, Math.ceil(dist / spacing));
         for (let i = 1; i <= steps; i++) {
-          stamp({ x: last.x + (dx * i) / steps, y: last.y + (dy * i) / steps });
+          dab(which, { x: last.x + (dx * i) / steps, y: last.y + (dy * i) / steps }, radius);
         }
-        last = point;
+        last = smooth;
       };
       canvas.addEventListener("pointerdown", (event) => {
         drawing = true;
         last = null;
+        smooth = null;
         canvas.setPointerCapture(event.pointerId);
         step(toTexture(which, event));
+        dirty[which] = true;
         redraw(which);
       });
       canvas.addEventListener("pointermove", (event) => {
         if (!drawing) return;
         step(toTexture(which, event));
+        dirty[which] = true;
         redraw(which);
         scheduleSend();
       });
-      const stop = () => { if (!drawing) return; drawing = false; last = null; send(); };
+      const stop = () => {
+        if (!drawing) return;
+        drawing = false;
+        last = null;
+        smooth = null;
+        dirty[which] = true;
+        redraw(which);
+        send();
+      };
       canvas.addEventListener("pointerup", stop);
       canvas.addEventListener("pointercancel", stop);
       canvas.addEventListener("pointerleave", stop);
@@ -283,14 +328,14 @@
     let sendTimer = 0;
     function scheduleSend() {
       if (sendTimer) return;
-      sendTimer = window.setTimeout(() => { sendTimer = 0; send(); }, 160);
+      sendTimer = window.setTimeout(() => { sendTimer = 0; send(); }, 180);
     }
 
     function send() {
       frame.contentWindow?.postMessage({
         type: "milo-paint",
-        head: paintLayer.head.toDataURL("image/png"),
-        body: paintLayer.body.toDataURL("image/png"),
+        head: softLayer("head").toDataURL("image/png"),
+        body: softLayer("body").toDataURL("image/png"),
       }, "*");
     }
 
@@ -304,19 +349,57 @@
       };
     }
 
+    function loadPaint(head, body) {
+      const load = (src) => new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+      return Promise.all([load(head), load(body)]).then(([h, b]) => {
+        for (const [which, img] of [["head", h], ["body", b]]) {
+          if (!img) continue;
+          paintCtx[which].clearRect(0, 0, TEX, TEX);
+          paintCtx[which].drawImage(img, 0, 0);
+          dirty[which] = true;
+          redraw(which);
+        }
+        send();
+      });
+    }
+
     document.getElementById("reset").onclick = () => {
       for (const which of ["head", "body"]) {
         paintCtx[which].clearRect(0, 0, TEX, TEX);
+        dirty[which] = true;
         redraw(which);
       }
       frame.contentWindow?.postMessage({ type: "milo-paint-clear" }, "*");
       try { localStorage.removeItem("milo-paint"); } catch { /* ignore */ }
     };
 
+    document.getElementById("import").onclick = () => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "application/json,.json";
+      input.onchange = () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        file.text().then((text) => {
+          try {
+            const pack = JSON.parse(text);
+            loadPaint(pack.head, pack.body);
+          } catch { /* ignore broken files */ }
+        });
+      };
+      input.click();
+    };
+
     document.getElementById("export").onclick = () => {
       const pack = {
-        head: paintLayer.head.toDataURL("image/png"),
-        body: paintLayer.body.toDataURL("image/png"),
+        head: softLayer("head").toDataURL("image/png"),
+        body: softLayer("body").toDataURL("image/png"),
       };
       const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
       const a = document.createElement("a");
@@ -325,20 +408,6 @@
       a.click();
       URL.revokeObjectURL(a.href);
     };
-
-    // One sample stroke so the feathering is visible without drawing by hand (?demo).
-    function drawDemoStroke() {
-      state.color = "#f4f0e8";
-      document.getElementById("feather").value = "80";
-      for (let i = 0; i <= 40; i++) {
-        const t = i / 40;
-        strokeDab("head", 128 + Math.sin(t * Math.PI) * 60, 300 + t * 40, 22);
-        strokeDab("body", 128 + Math.sin(t * Math.PI) * 46, 380 + t * 30, 22);
-      }
-      redraw("head");
-      redraw("body");
-      send();
-    }
 
     window.addEventListener("message", (event) => {
       const data = event.data;
@@ -353,13 +422,29 @@
         base.head = h;
         base.body = b;
         for (const which of ["head", "body"]) { drawGrid(which); redraw(which); }
-        if (location.search.includes("demo")) drawDemoStroke();
       });
     });
 
     frame.addEventListener("load", () => {
       setTimeout(() => frame.contentWindow?.postMessage({ type: "milo-need-textures" }, "*"), 600);
     });
+
+    // start from the saved painting, or from the bundled sample
+    function bootPaint() {
+      try {
+        const saved = localStorage.getItem("milo-paint");
+        if (saved) {
+          const pack = JSON.parse(saved);
+          loadPaint(pack.head, pack.body);
+          return;
+        }
+      } catch { /* fall through */ }
+      fetch("paint/milo.json", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((pack) => { if (pack) loadPaint(pack.head, pack.body); })
+        .catch(() => {});
+    }
+    setTimeout(bootPaint, 1500);
 
     for (const which of ["head", "body"]) { drawGrid(which); redraw(which); }
   </script>
