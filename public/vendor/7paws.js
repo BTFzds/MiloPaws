@@ -383,10 +383,10 @@ function paintCoat(c) {
         g.closePath(); g.fill();
       }
     };
-    bib(0.250, 0.94, 0.14 + bd * 0.06, 0.046 * bw, 0.140 * bw, 0.150 * bw, belly);
+    bib(0.250, 0.96, 0.14 + bd * 0.06, 0.062 * bw, 0.140 * bw, 0.150 * bw, belly);
     // muzzle: cheeks + chin, slightly raised, with a small wobble
-    lump(h, 0.250 - 0.050 * fw, 0.234 + fy, 0.086 * fw, 0.098 * fh, chin, 0.05, 0.06, 0.9);
-    lump(h, 0.250 + 0.050 * fw, 0.234 + fy, 0.086 * fw, 0.098 * fh, chin, -0.05, 0.06, 2.4);
+    lump(h, 0.250 - 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, 0.05, 0.06, 0.9);
+    lump(h, 0.250 + 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, -0.05, 0.06, 2.4);
     lump(h, 0.250, 0.180 + fy, 0.074 * fw, 0.074 * fh, chin, 0.00, 0.06, 4.4);
     // 正开脸 blaze: straight up the bridge, widening towards the forehead
     lump(h, 0.250, 0.330 + fy, 0.030 * zw, 0.070 * zl, blaze, 0.00, 0.05, 3.7);
