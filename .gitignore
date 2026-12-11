@@ -10,3 +10,6 @@ src-tauri/gen/
 Thumbs.db
 preview/
 dev-cat-url.mjs
+
+dist-release/
+release-upload-url.txt
