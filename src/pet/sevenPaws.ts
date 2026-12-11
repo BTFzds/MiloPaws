@@ -238,6 +238,12 @@ export class SevenPawsPet {
     this.api.setPaint(paint);
   }
 
+  /** Live shape overrides for the coat painter (face/blaze/bib/socks). */
+  setShape(shape: Record<string, number>) {
+    (window as unknown as { __MILO_SHAPE__?: Record<string, number> }).__MILO_SHAPE__ = { ...shape };
+    this.api.setOptions({ coatShape: shape });
+  }
+
   textures(): { head: string; body: string } {
     return this.api.getTextures();
   }

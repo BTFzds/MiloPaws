@@ -214,6 +214,9 @@ async function boot() {
       } catch {
         /* quota exceeded: keep the live overlay only */
       }
+    } else if (data.type === "milo-shape") {
+      const shape = (data as unknown as { shape?: Record<string, number> }).shape;
+      if (shape) scene.setShape(shape);
     } else if (data.type === "milo-paint-clear") {
       scene.setPaint(null);
       try { localStorage.removeItem(paintKey); } catch { /* ignore */ }
