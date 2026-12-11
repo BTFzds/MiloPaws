@@ -184,6 +184,12 @@ async function boot() {
   listenGlobalKeysForDev();
   syncReminder();
 
+  // [milo] baked hand-painted overlay shipped with the project (used until the user paints)
+  const skipBakedPaint = (() => { try { return !!localStorage.getItem("milo-paint"); } catch { return false; } })();
+  if (!skipBakedPaint && settings.coat === "milo") {
+    scene.setPaint({ head: "coats/milo-head.png", body: "coats/milo-body.png" });
+  }
+
   // [milo] hand-paint bridge: the paint page embeds this window and exchanges textures.
   const paintKey = "milo-paint";
   try {
