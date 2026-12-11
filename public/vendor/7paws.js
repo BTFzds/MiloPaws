@@ -363,21 +363,35 @@ function paintCoat(c) {
     lump(h, 0.97, 0.48, 0.11, 0.2, c.patchA, 0, 0.12, 2.6);
   }
   if (pat.includes('tuxedo')) {
-    // [milo] Same wobbly-blob construction the calico coat uses, so rims read as fur.
-    // Every size is a multiplier from MILO_SHAPE so the live tuner can reshape the face/bib.
+    // [milo] One smooth panel for the bib (clean silhouette) plus small wobbly blobs for the
+    // face, so the marking reads as fur without turning into a cloud of overlapping lobes.
     const belly = c.belly || c.patch, chin = c.chin || c.patch, blaze = c.blaze || chin;
     const fw = MILO_SHAPE.faceW, fh = MILO_SHAPE.faceH, fy = MILO_SHAPE.faceY;
     const bw = MILO_SHAPE.bibW, bd = MILO_SHAPE.bibDepth;
     const zw = MILO_SHAPE.blazeW, zl = MILO_SHAPE.blazeL;
-    lump(b, 0.250, 0.90, 0.048 * bw, 0.075, belly, 0.00, 0.14, 0.4);
-    lump(b, 0.243, 0.72 - bd * 0.10, 0.125 * bw, 0.155, belly, 0.04, 0.12, 1.7);
-    lump(b, 0.252, 0.50 - bd * 0.14, 0.145 * bw, 0.170, belly, -0.03, 0.11, 3.1);
-    lump(b, 0.247, 0.28 - bd * 0.12, 0.135 * bw, 0.140, belly, 0.05, 0.12, 5.2);
-    lump(h, 0.250 - 0.054 * fw, 0.228 + fy, 0.092 * fw, 0.104 * fh, chin, 0.06, 0.10, 0.9);
-    lump(h, 0.250 + 0.054 * fw, 0.228 + fy, 0.092 * fw, 0.104 * fh, chin, -0.06, 0.10, 2.4);
-    lump(h, 0.250, 0.160 + fy, 0.078 * fw, 0.072 * fh, chin, 0.00, 0.12, 4.4);
-    lump(h, 0.250, 0.330 + fy, 0.030 * zw, 0.072 * zl, blaze, 0.00, 0.10, 3.7);
-    lump(h, 0.250, 0.435 + fy, 0.020 * zw, 0.055 * zl, blaze, 0.00, 0.10, 6.1);
+    const bib = (cx, vTop, vBot, wTop, wMid, wBot, color) => {
+      const g = b; g.fillStyle = color;
+      for (const du of [-1, 0, 1]) {
+        const x = (cx + du) * TEX, yT = (1 - vTop) * TEX, yB = (1 - vBot) * TEX, yM = (yT + yB) / 2;
+        const wT = wTop * TEX, wM = wMid * TEX, wB = wBot * TEX;
+        g.beginPath(); g.moveTo(x - wT, yT);
+        g.bezierCurveTo(x - wM * 1.2, yT + (yM - yT) * 0.5, x - wM, yM - (yM - yT) * 0.22, x - wM, yM);
+        g.bezierCurveTo(x - wM, yM + (yB - yM) * 0.5, x - wB, yB - (yB - yM) * 0.20, x - wB, yB);
+        g.quadraticCurveTo(x, yB + (yB - yM) * 0.14, x + wB, yB);
+        g.bezierCurveTo(x + wB, yB - (yB - yM) * 0.20, x + wM, yM + (yB - yM) * 0.5, x + wM, yM);
+        g.bezierCurveTo(x + wM, yM - (yM - yT) * 0.22, x + wM * 1.2, yT + (yM - yT) * 0.5, x + wT, yT);
+        g.closePath(); g.fill();
+      }
+    };
+    bib(0.250, 0.94, 0.14 + bd * 0.06, 0.046 * bw, 0.140 * bw, 0.150 * bw, belly);
+    // muzzle: cheeks + chin, slightly raised, with a small wobble
+    lump(h, 0.250 - 0.050 * fw, 0.234 + fy, 0.086 * fw, 0.098 * fh, chin, 0.05, 0.06, 0.9);
+    lump(h, 0.250 + 0.050 * fw, 0.234 + fy, 0.086 * fw, 0.098 * fh, chin, -0.05, 0.06, 2.4);
+    lump(h, 0.250, 0.180 + fy, 0.074 * fw, 0.074 * fh, chin, 0.00, 0.06, 4.4);
+    // 正开脸 blaze: straight up the bridge, widening towards the forehead
+    lump(h, 0.250, 0.330 + fy, 0.030 * zw, 0.070 * zl, blaze, 0.00, 0.05, 3.7);
+    lump(h, 0.250, 0.430 + fy, 0.024 * zw, 0.052 * zl, blaze, 0.00, 0.05, 6.1);
+    lump(h, 0.250, 0.500 + fy, 0.018 * zw, 0.034 * zl, blaze, 0.00, 0.05, 8.3);
   }
   if (c.mask) {
     const rgb = [1, 3, 5].map(i => parseInt(c.mask.slice(i, i + 2), 16)).join(',');
@@ -514,7 +528,7 @@ function drawLimb(p, shoulder) {
 
 /* ---------- coats and backgrounds ---------- */
 const COATS = [
-  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#141314', patch: '#f8f5ee', belly: '#f8f5ee', chin: '#f8f5ee', blaze: '#f8f5ee', ear: '#141314', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f8f5ee', whiskerOut: '#e6e1d8', stripe: '#141314', leg: '#f8f5ee', legFade: [0.46, 0.54] },
+  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#121113', patch: '#f4f0e8', belly: '#f4f0e8', chin: '#f4f0e8', blaze: '#f4f0e8', ear: '#121113', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f4f0e8', whiskerOut: '#e6e1d8', stripe: '#121113', leg: '#f4f0e8', legFade: [0.30, 0.40] },
   { id: 'tuxedo', name: '奶牛猫', fur: '#151515', patch: '#f8f6ef', line: '#8b8f86', eye: '#e2b93b', whisker: '#f4f4ee', stripe: '#151515', inner: '#151515' },
   { id: 'orange', name: '橘猫', pattern: 'tabby', fur: '#e9973f', patch: '#fbe8c9', line: '#7a4312', eye: '#5c8a3a', whisker: '#fffaf0', stripe: '#c26a1f', inner: '#e9973f' },
   { id: 'tabby', name: '狸花猫', pattern: 'tabby', fur: '#a08a6c', patch: '#a08a6c', line: '#3f3324', eye: '#8fae4a', whisker: '#f4f0e4', stripe: '#4d3d2b', inner: '#d9a79a' },
