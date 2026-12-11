@@ -32,7 +32,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 git clone https://github.com/BTFzds/MiloPaws.git && cd MiloPaws
 pnpm install
 pnpm tauri build                             # 产物在 src-tauri/target/release/bundle/macos/
-cp -R src-tauri/target/release/bundle/macos/MiloPaws.app /Applications/
+cp -R src-tauri/target/release/bundle/macos/7paws.app /Applications/
 ```
 
 **自定义花色**：设置 → 外观 → 花色配色 → `自定义花色…`，打开设计台拖滑杆调形状、直接在贴图上画颜色（默认左右对称），保存后写进 `7paws` 数据目录，下次启动生效。
