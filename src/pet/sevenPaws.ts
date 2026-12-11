@@ -23,6 +23,8 @@ interface RefCatApi {
   setLayout(layout: string): void;
   setAfterRender(callback: (() => void) | null): void;
   captureFrame(opacity: number): ImageData | null;
+  setPaint(paint: { head?: string; body?: string } | null): void;
+  getTextures(): { head: string; body: string };
   destroy(): void;
 }
 
@@ -229,6 +231,15 @@ export class SevenPawsPet {
 
   release(code: string) {
     this.handleInput({ kind: "keyUp", code });
+  }
+
+  /** Hand-painted head/body texture overlay (data URLs), or null to clear it. */
+  setPaint(paint: { head?: string; body?: string } | null) {
+    this.api.setPaint(paint);
+  }
+
+  textures(): { head: string; body: string } {
+    return this.api.getTextures();
   }
 
   destroy() {

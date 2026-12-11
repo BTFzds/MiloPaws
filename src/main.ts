@@ -184,6 +184,36 @@ async function boot() {
   listenGlobalKeysForDev();
   syncReminder();
 
+  // [milo] hand-paint bridge: the paint page embeds this window and exchanges textures.
+  const paintKey = "milo-paint";
+  try {
+    const saved = localStorage.getItem(paintKey);
+    if (saved) {
+      const paint = JSON.parse(saved);
+      if (paint && (paint.head || paint.body)) scene.setPaint(paint);
+    }
+  } catch {
+    /* ignore broken paint data */
+  }
+  window.addEventListener("message", (event) => {
+    const data = event.data as { type?: string; head?: string; body?: string } | null;
+    if (!data || typeof data.type !== "string") return;
+    if (data.type === "milo-need-textures") {
+      const t = scene.textures();
+      (event.source as Window | null)?.postMessage({ type: "milo-textures", head: t.head, body: t.body }, "*");
+    } else if (data.type === "milo-paint") {
+      scene.setPaint({ head: data.head, body: data.body });
+      try {
+        localStorage.setItem(paintKey, JSON.stringify({ head: data.head, body: data.body }));
+      } catch {
+        /* quota exceeded: keep the live overlay only */
+      }
+    } else if (data.type === "milo-paint-clear") {
+      scene.setPaint(null);
+      try { localStorage.removeItem(paintKey); } catch { /* ignore */ }
+    }
+  });
+
   document.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     if (isTauri) {

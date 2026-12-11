@@ -342,6 +342,12 @@ const bodyTex = mkTex(), headTex = mkTex(); M.body.map = bodyTex.t; M.head = new
 // u runs round the cat (0.25 = facing the viewer, 0.75 = the back), v runs bottom to top
 // [7paws] A fur patch: an ellipse whose rim wobbles so it does not read as a pasted-on shape. u wraps round (0.25 front, 0.75 back), v is bottom to top.
 const lump = (g, u, v, ru, rv, color, rot = 0, wob = 0.1, ph = 0) => { g.fillStyle = color; for (const du of [-1, 0, 1]) { g.beginPath(); for (let i = 0; i <= 48; i++) { const th = i / 48 * Math.PI * 2, k = 1 + wob * (Math.sin(th * 3 + ph) * 0.7 + Math.sin(th * 5 + ph * 1.7) * 0.3), x = Math.cos(th) * ru * k, y = Math.sin(th) * rv * k, xr = x * Math.cos(rot) - y * Math.sin(rot), yr = x * Math.sin(rot) + y * Math.cos(rot), px = (u + du) * TEX + xr * TEX, py = (1 - v) * TEX + yr * TEX; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill(); } };
+// [milo] hand-painted overlay: two images (head/body) drawn on top of the procedural coat.
+let PAINT = { head: null, body: null }, LAST_COAT = null;
+function applyPaintOverlay() {
+  if (PAINT.head) { headTex.g.drawImage(PAINT.head, 0, 0, TEX, TEX); headTex.t.needsUpdate = true; }
+  if (PAINT.body) { bodyTex.g.drawImage(PAINT.body, 0, 0, TEX, TEX); bodyTex.t.needsUpdate = true; }
+}
 function paintCoat(c) {
   const b = bodyTex.g, h = headTex.g, pat = c.pattern || '';
   for (const g of [b, h]) { g.fillStyle = c.fur; g.fillRect(0, 0, TEX, TEX); }
@@ -383,7 +389,7 @@ function paintCoat(c) {
         g.closePath(); g.fill();
       }
     };
-    bib(0.250, 0.96, 0.14 + bd * 0.06, 0.062 * bw, 0.140 * bw, 0.150 * bw, belly);
+    bib(0.250, 0.94, 0.36 - bd * 0.06, 0.048 * bw, 0.098 * bw, 0.078 * bw, belly);
     // muzzle: cheeks + chin, slightly raised, with a small wobble
     lump(h, 0.250 - 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, 0.05, 0.06, 0.9);
     lump(h, 0.250 + 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, -0.05, 0.06, 2.4);
@@ -407,7 +413,7 @@ function paintCoat(c) {
     for (const du of [-1, 0, 1]) { g2.beginPath(); g2.ellipse((clamp(sp.x || 0, 0, 1) + du) * TEX, (1 - clamp(sp.y || 0, 0, 1)) * TEX, clamp(sp.rx || 0.02, 0.005, 0.6) * TEX, clamp(sp.ry || 0.02, 0.005, 0.6) * TEX, rot, 0, 7); g2.fill(); }
     g2.restore();
   }
-    bodyTex.t.needsUpdate = headTex.t.needsUpdate = true; M.tail.color.set(c.tail || c.fur);
+    bodyTex.t.needsUpdate = headTex.t.needsUpdate = true; M.tail.color.set(c.tail || c.fur); applyPaintOverlay();
 }
 add(head, ball(1, M.head, HEAD_R[0], HEAD_R[1], HEAD_R[2]), 0, 0, 0);
 const tongue = add(head, ball(1, new THREE.MeshBasicMaterial({ color: '#f08a98' }), 0.06, 0.085, 0.04), 0.02, -0.36, 0.6); tongue.visible = false;
@@ -528,7 +534,7 @@ function drawLimb(p, shoulder) {
 
 /* ---------- coats and backgrounds ---------- */
 const COATS = [
-  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#121113', patch: '#f4f0e8', belly: '#f4f0e8', chin: '#f4f0e8', blaze: '#f4f0e8', ear: '#121113', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f4f0e8', whiskerOut: '#e6e1d8', stripe: '#121113', leg: '#f4f0e8', legFade: [0.30, 0.40] },
+  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#121113', patch: '#f4f0e8', belly: '#f4f0e8', chin: '#f4f0e8', blaze: '#f4f0e8', ear: '#121113', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f4f0e8', whiskerOut: '#e6e1d8', stripe: '#121113', leg: '#121113', legFade: [0.72, 0.82] },
   { id: 'tuxedo', name: '奶牛猫', fur: '#151515', patch: '#f8f6ef', line: '#8b8f86', eye: '#e2b93b', whisker: '#f4f4ee', stripe: '#151515', inner: '#151515' },
   { id: 'orange', name: '橘猫', pattern: 'tabby', fur: '#e9973f', patch: '#fbe8c9', line: '#7a4312', eye: '#5c8a3a', whisker: '#fffaf0', stripe: '#c26a1f', inner: '#e9973f' },
   { id: 'tabby', name: '狸花猫', pattern: 'tabby', fur: '#a08a6c', patch: '#a08a6c', line: '#3f3324', eye: '#8fae4a', whisker: '#f4f0e4', stripe: '#4d3d2b', inner: '#d9a79a' },
@@ -545,7 +551,7 @@ const COATS = [
 ];
 const WALLS = [['浅色桌面', 'transparent', '#e9ebb6'], ['深色桌面', '#1f2226', '#454c57'], ['蓝色桌面', '#2f5d8a', '#454c57'], ['照片桌面', 'linear-gradient(135deg,#3b2f4a,#b8693f 55%,#e9c46a)', '#454c57']];
 const coatLuma = hex => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; };   // [7paws] brightness judged from the colour itself so photo-derived coats work too
-function applyCoat(c) { const furLum = coatLuma(c.fur); for (const k of ['fur', 'patch', 'line', 'eye', 'whisker', 'stripe', 'inner']) M[k].color.set(c[k]); M.eye2.color.set(c.eye2 || c.eye); M.body.color.set('#ffffff'); M.ear.color.set(c.ear || c.fur); LEG_COAT.base.set(c.fur); LEG_COAT.tip.set(c.leg || c.fur); LEG_COAT.fade = c.legFade || [MILO_SHAPE.sockTop, MILO_SHAPE.sockTop + 0.08]; paintCoat(c); M.lid.color.set(c.lid || c.fur); whiskers.forEach(w => w.pivot.scale.setScalar(0.78)); { const pale = furLum > 0.78, o = pale ? '#b5b1a2' : '#f1eee2', w = pale ? 0.7 : 1; renderer.domElement.style.filter = [[w, 0], [-w, 0], [0, w], [0, -w]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${o})`).join(' '); } M.shut.color.set(c.shut || (furLum < 0.16 ? c.eye : c.line)); M.whiskerOut.color.set(c.whiskerOut || c.line); if (M.nose) M.nose.color.set(c.nose || (furLum > 0.72 ? '#d98f8f' : '#232427')); muzzle.visible = false; chest.visible = false; hitColor.set(c.eye); }
+function applyCoat(c) { LAST_COAT = c; const furLum = coatLuma(c.fur); for (const k of ['fur', 'patch', 'line', 'eye', 'whisker', 'stripe', 'inner']) M[k].color.set(c[k]); M.eye2.color.set(c.eye2 || c.eye); M.body.color.set('#ffffff'); M.ear.color.set(c.ear || c.fur); LEG_COAT.base.set(c.fur); LEG_COAT.tip.set(c.leg || c.fur); LEG_COAT.fade = c.legFade || [MILO_SHAPE.sockTop, MILO_SHAPE.sockTop + 0.08]; paintCoat(c); M.lid.color.set(c.lid || c.fur); whiskers.forEach(w => w.pivot.scale.setScalar(0.78)); { const pale = furLum > 0.78, o = pale ? '#b5b1a2' : '#f1eee2', w = pale ? 0.7 : 1; renderer.domElement.style.filter = [[w, 0], [-w, 0], [0, w], [0, -w]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${o})`).join(' '); } M.shut.color.set(c.shut || (furLum < 0.16 ? c.eye : c.line)); M.whiskerOut.color.set(c.whiskerOut || c.line); if (M.nose) M.nose.color.set(c.nose || (furLum > 0.72 ? '#d98f8f' : '#232427')); muzzle.visible = false; chest.visible = false; hitColor.set(c.eye); }
 let COAT_TUNING = {}, ACTIVE_COAT = 0, CUSTOM_COAT = false;
 const MILO_SHAPE = { faceW: 1, faceH: 1, faceY: 0, blazeW: 1, blazeL: 1, bibW: 1, bibDepth: 1, sockTop: 0.46 };
 const tunedCoat = i => Object.assign({}, COATS[clamp(i, 0, COATS.length - 1)], COAT_TUNING);
@@ -982,6 +988,19 @@ return {
   },
   // [7paws] whole-palette coat (photo-derived); takes the same shape as a COATS entry.
   setCustomCoat(c) { CUSTOM_COAT = true; applyCoat(c); },
+  // [milo] hand-painted coat overlay (data URLs for the 512x512 head/body textures)
+  setPaint(paint) {
+    if (!paint) { PAINT = { head: null, body: null }; if (LAST_COAT) applyCoat(LAST_COAT); return; }
+    const load = (src) => new Promise((resolve) => {
+      if (!src) { resolve(null); return; }
+      const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src;
+    });
+    Promise.all([load(paint.head), load(paint.body)]).then(([h, b]) => {
+      PAINT = { head: h, body: b };
+      if (LAST_COAT) applyCoat(LAST_COAT);
+    });
+  },
+  getTextures() { return { head: headTex.g.canvas.toDataURL('image/png'), body: bodyTex.g.canvas.toDataURL('image/png') }; },
   // The mouse is being moved somewhere on the system. No position is involved; the paw goes to the mouse and nudges it.
   mouseMoved() { const t = performance.now(); wake(t); S.lastMouse = t; S.wigX = clamp(S.wigX + rnd(-0.07, 0.07), -0.16, 0.16); S.wigZ = clamp(S.wigZ + rnd(-0.06, 0.06), -0.12, 0.12); },
   // [7paws] the scroll wheel turned; roll the desk mouse and let the cat look over.
