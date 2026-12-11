@@ -47,7 +47,7 @@
     <div class="row"><label for="blazeL">开脸长度</label><input id="blazeL" type="range" min="0.4" max="1.8" step="0.02" value="1" /><output></output></div>
     <div class="row"><label for="bibW">胸兜宽度</label><input id="bibW" type="range" min="0.5" max="1.9" step="0.02" value="1" /><output></output></div>
     <div class="row"><label for="bibDepth">肚子深浅</label><input id="bibDepth" type="range" min="0.2" max="1.8" step="0.02" value="1" /><output></output></div>
-    <div class="row"><label for="sockTop">袜子高度</label><input id="sockTop" type="range" min="0.05" max="0.75" step="0.01" value="0.46" /><output></output></div>
+    <div class="row"><label for="sockTop">袜子高度</label><input id="sockTop" type="range" min="0.05" max="0.75" step="0.01" value="0.30" /><output></output></div>
 
     <div class="presets">
       <button id="allWhite">全白前腿</button>
@@ -61,7 +61,7 @@
 
   <script>
     const ids = ["faceW", "faceH", "faceY", "blazeW", "blazeL", "bibW", "bibDepth", "sockTop"];
-    const defaults = { faceW: 1, faceH: 1, faceY: 0, blazeW: 1, blazeL: 1, bibW: 1, bibDepth: 1, sockTop: 0.46 };
+    const defaults = { faceW: 1, faceH: 1, faceY: 0, blazeW: 1, blazeL: 1, bibW: 1, bibDepth: 1, sockTop: 0.30 };
     const frame = document.getElementById("frame");
     const out = document.getElementById("json");
 
