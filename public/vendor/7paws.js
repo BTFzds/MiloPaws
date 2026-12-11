@@ -389,7 +389,10 @@ function paintCoat(c) {
         g.closePath(); g.fill();
       }
     };
+    if ('filter' in b) b.filter = 'blur(1.2px)';
     bib(0.250, 0.94, 0.36 - bd * 0.06, 0.048 * bw, 0.098 * bw, 0.078 * bw, belly);
+    if ('filter' in b) b.filter = 'none';
+    if ('filter' in h) h.filter = 'blur(1.2px)';
     // muzzle: cheeks + chin, slightly raised, with a small wobble
     lump(h, 0.250 - 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, 0.05, 0.06, 0.9);
     lump(h, 0.250 + 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, -0.05, 0.06, 2.4);
@@ -398,6 +401,7 @@ function paintCoat(c) {
     lump(h, 0.250, 0.330 + fy, 0.030 * zw, 0.070 * zl, blaze, 0.00, 0.05, 3.7);
     lump(h, 0.250, 0.430 + fy, 0.024 * zw, 0.052 * zl, blaze, 0.00, 0.05, 6.1);
     lump(h, 0.250, 0.500 + fy, 0.018 * zw, 0.034 * zl, blaze, 0.00, 0.05, 8.3);
+    if ('filter' in h) h.filter = 'none';
   }
   if (c.mask) {
     const rgb = [1, 3, 5].map(i => parseInt(c.mask.slice(i, i + 2), 16)).join(',');
