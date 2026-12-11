@@ -16,7 +16,7 @@ import os
 
 from PIL import Image, ImageFilter
 
-SRC = r"C:\Users\BTFzds\Downloads\milo-paint.json"
+SRC = r"C:\Users\BTFzds\Downloads\milo-paint-latest.json"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "coats")
 TEX = 512
 

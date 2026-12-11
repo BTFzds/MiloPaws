@@ -28,7 +28,11 @@
     }
     main { display: flex; gap: 16px; align-items: flex-start; }
     .side { flex: 0 0 auto; width: 360px; }
-    #frame { width: 360px; height: 360px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; display: block; }
+    .frame-box {
+      width: 363px; height: 264px; overflow: hidden; border: 1px solid #e2ded3;
+      border-radius: 14px; background: #f6d97a;
+    }
+    #frame { width: 660px; height: 480px; border: 0; display: block; transform: scale(0.55); transform-origin: top left; }
     .tip { color: #85806f; font-size: 12px; margin: 10px 0 0; }
     .maps { display: flex; gap: 16px; flex: 1 1 auto; }
     .map { flex: 0 0 auto; }
@@ -69,7 +73,9 @@
 
   <main>
     <div class="side">
-      <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
+      <div class="frame-box">
+        <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
+      </div>
       <p class="tip">
         左边是实时预览。右边是猫的贴图，点「正面放大」中间就是正脸/胸口。
         开了<b>对称</b>后画左边右边会一起出现，画 Milo 这种正开脸最省事；<b>柔化</b>会把笔迹边缘再磨一遍。
@@ -425,6 +431,9 @@
       });
     });
 
+    if (location.search.includes("fresh")) {
+      frame.src = "index.html?previewCoat=milo&fresh=1";
+    }
     frame.addEventListener("load", () => {
       setTimeout(() => frame.contentWindow?.postMessage({ type: "milo-need-textures" }, "*"), 600);
     });

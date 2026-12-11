@@ -104,7 +104,7 @@ fn acquire_single_instance(retry_until_available: bool) -> Option<SingleInstance
     };
     use windows_sys::Win32::System::Threading::CreateMutexW;
 
-    let name: Vec<u16> = "Local\\com.qoder.7paws.SingleInstance\0"
+    let name: Vec<u16> = "Local\\com.qoder.milopaws.SingleInstance\0"
         .encode_utf16()
         .collect();
     let deadline = Instant::now() + Duration::from_secs(15);
