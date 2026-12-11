@@ -52,7 +52,22 @@ fn tool_definitions() -> Value {
                             "eye": { "type": "string", "description": "Iris hex, e.g. '#5c8a3a'" },
                             "eye2": { "type": "string", "description": "Second iris hex for heterochromia; defaults to eye" },
                             "pattern": { "type": "string", "enum": ["solid", "bicolor", "tabby", "calico"] },
-                            "spots": {
+                            "builtin_coat_parts": {
+            "note": "Built-in coats expose per-part colours. The user tweaks them in Settings - Appearance - Coat colours; the app stores them in settings.json as coatTuning (a JSON object of part -> hex) and the renderer merges them over the active coat.",
+            "parts": {
+                "fur": "Main coat (black areas).",
+                "ear": "Outer ear; defaults to fur.",
+                "inner": "Inner ear.",
+                "chin": "Muzzle and lower face.",
+                "belly": "Chest bib and belly.",
+                "blaze": "Nose-bridge stripe between the eyes.",
+                "nose": "Nose pad.",
+                "leg": "Socks and paws.",
+                "eye": "Iris."
+            },
+            "example_tuning": { "ear": "#141314", "inner": "#8f7370", "belly": "#f1ede5", "chin": "#f1ede5", "blaze": "#f1ede5", "nose": "#2b2321", "leg": "#f1ede5", "fur": "#141314", "eye": "#c2a24e" }
+        },
+        "spots": {
                                 "type": "array",
                                 "maxItems": 24,
                                 "description": "Unique markings drawn on the fur texture (see get_cat_schema)",
@@ -112,7 +127,8 @@ fn cat_schema_guide() -> Value {
             "solid": "One colour; patch is ignored.",
             "bicolor": "Fur base with patch-coloured markings (tuxedo-like).",
             "tabby": "Fur base with darker stripes derived from fur; patch is the lighter belly tone.",
-            "calico": "Fur base with patch and accent blobs on body and head; tail takes accent."
+            "calico": "Fur base with patch and accent blobs on body and head; tail takes accent.",
+            "tuxedo": "Fur base plus a smooth white bib, muzzle, nose-bridge blaze and socks; this is what the built-in milo coat uses."
         },
         "spots": {
             "note": "Up to 24 ellipse markings painted onto the body/head fur texture. This is how unique per-cat markings are expressed (paws/legs and tail do not support spots yet).",

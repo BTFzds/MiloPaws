@@ -765,15 +765,15 @@ function syncCoatGrid() {
 type TuningKey = "fur" | "ear" | "inner" | "chin" | "belly" | "blaze" | "nose" | "leg" | "eye";
 
 const COAT_TUNING_SLOTS: { key: TuningKey; i18n: MessageKey; fallback: string }[] = [
-  { key: "fur", i18n: "menu.tuneFur", fallback: "#1a1b1e" },
-  { key: "ear", i18n: "menu.tuneEar", fallback: "#15161a" },
-  { key: "inner", i18n: "menu.tuneInner", fallback: "#4a3a36" },
-  { key: "chin", i18n: "menu.tuneChin", fallback: "#fbf8f1" },
-  { key: "belly", i18n: "menu.tuneBelly", fallback: "#fbf8f1" },
-  { key: "blaze", i18n: "menu.tuneBlaze", fallback: "#fbf8f1" },
-  { key: "nose", i18n: "menu.tuneNose", fallback: "#1e1f22" },
-  { key: "leg", i18n: "menu.tuneSock", fallback: "#fbf8f1" },
-  { key: "eye", i18n: "menu.tuneEye", fallback: "#d2ad3c" },
+  { key: "fur", i18n: "menu.tuneFur", fallback: "#141314" },
+  { key: "ear", i18n: "menu.tuneEar", fallback: "#141314" },
+  { key: "inner", i18n: "menu.tuneInner", fallback: "#8f7370" },
+  { key: "chin", i18n: "menu.tuneChin", fallback: "#f8f5ee" },
+  { key: "belly", i18n: "menu.tuneBelly", fallback: "#f8f5ee" },
+  { key: "blaze", i18n: "menu.tuneBlaze", fallback: "#f8f5ee" },
+  { key: "nose", i18n: "menu.tuneNose", fallback: "#2b2321" },
+  { key: "leg", i18n: "menu.tuneSock", fallback: "#f8f5ee" },
+  { key: "eye", i18n: "menu.tuneEye", fallback: "#c8a94a" },
 ];
 
 function readCoatTuning(): Record<string, string> {

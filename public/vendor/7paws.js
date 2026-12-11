@@ -381,7 +381,7 @@ function paintCoat(c) {
     };
     // [milo] each white area takes its own colour so the coat can be tuned part by part
     const belly = c.belly || c.patch, chin = c.chin || c.patch, blaze = c.blaze || chin;
-    panel(b, 0.25, 0.88, 0.40, 0.055, 0.135, 0.105, belly);                                           // bib
+    panel(b, 0.25, 0.90, 0.32, 0.042, 0.118, 0.100, belly);                                           // bib
     h.fillStyle = chin;
     for (const du of [-1, 0, 1]) {                                                                   // muzzle / chin mask
       h.beginPath(); h.ellipse((0.25 + du) * TEX, (1 - 0.232) * TEX, 0.148 * TEX, 0.094 * TEX, 0, 0, 7); h.fill();
@@ -531,7 +531,7 @@ function drawLimb(p, shoulder) {
 
 /* ---------- coats and backgrounds ---------- */
 const COATS = [
-  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#1a1b1e', patch: '#fbf8f1', belly: '#fbf8f1', chin: '#fbf8f1', blaze: '#fbf8f1', ear: '#15161a', inner: '#4a3a36', nose: '#1e1f22', line: '#8b8f86', eye: '#d2ad3c', whisker: '#fbf8f1', whiskerOut: '#e9e5da', stripe: '#1a1b1e', leg: '#fbf8f1', legFade: [0.54, 0.60] },
+  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#141314', patch: '#f8f5ee', belly: '#f8f5ee', chin: '#f8f5ee', blaze: '#f8f5ee', ear: '#141314', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f8f5ee', whiskerOut: '#e6e1d8', stripe: '#141314', leg: '#f8f5ee', legFade: [0.08, 0.16] },
   { id: 'tuxedo', name: '奶牛猫', fur: '#151515', patch: '#f8f6ef', line: '#8b8f86', eye: '#e2b93b', whisker: '#f4f4ee', stripe: '#151515', inner: '#151515' },
   { id: 'orange', name: '橘猫', pattern: 'tabby', fur: '#e9973f', patch: '#fbe8c9', line: '#7a4312', eye: '#5c8a3a', whisker: '#fffaf0', stripe: '#c26a1f', inner: '#e9973f' },
   { id: 'tabby', name: '狸花猫', pattern: 'tabby', fur: '#a08a6c', patch: '#a08a6c', line: '#3f3324', eye: '#8fae4a', whisker: '#f4f0e4', stripe: '#4d3d2b', inner: '#d9a79a' },
