@@ -75,7 +75,7 @@ def main():
     parents = [ref["object"]["sha"]] if status == 200 else []
     print("parent:", parents, flush=True)
 
-    files = [f for f in subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).splitlines() if f]
+    files = [f for f in subprocess.check_output(["git", "-c", "core.quotepath=false", "ls-files"], cwd=ROOT, text=True, encoding="utf-8").splitlines() if f]
     # GitHub rejects .github/workflows/** unless the token carries the `workflow` scope
     # (it answers 404 instead of 403), so skip them here and add them later after
     # `gh auth refresh -s workflow`.

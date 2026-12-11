@@ -381,14 +381,14 @@ function paintCoat(c) {
     };
     // [milo] each white area takes its own colour so the coat can be tuned part by part
     const belly = c.belly || c.patch, chin = c.chin || c.patch, blaze = c.blaze || chin;
-    panel(b, 0.25, 0.90, 0.32, 0.042, 0.118, 0.100, belly);                                           // bib
+    panel(b, 0.25, 0.94, 0.10, 0.048, 0.132, 0.140, belly);                                           // bib
     h.fillStyle = chin;
     for (const du of [-1, 0, 1]) {                                                                   // muzzle / chin mask
-      h.beginPath(); h.ellipse((0.25 + du) * TEX, (1 - 0.232) * TEX, 0.148 * TEX, 0.094 * TEX, 0, 0, 7); h.fill();
+      h.beginPath(); h.ellipse((0.25 + du) * TEX, (1 - 0.230) * TEX, 0.150 * TEX, 0.098 * TEX, 0, 0, 7); h.fill();
     }
     h.fillStyle = blaze;
     for (const du of [-1, 0, 1]) {                                                                   // blaze, nose → between the eyes
-      const x = (0.25 + du) * TEX, yN = (1 - 0.265) * TEX, yF = (1 - 0.47) * TEX, wN = 0.026 * TEX, wF = 0.011 * TEX;
+      const x = (0.25 + du) * TEX, yN = (1 - 0.275) * TEX, yF = (1 - 0.485) * TEX, wN = 0.027 * TEX, wF = 0.013 * TEX;
       h.beginPath(); h.moveTo(x - wN, yN);
       h.quadraticCurveTo(x - wN * 0.85, (yN + yF) / 2, x - wF, yF);
       h.lineTo(x + wF, yF);
