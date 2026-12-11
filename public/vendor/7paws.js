@@ -398,11 +398,11 @@ function paintCoat(c) {
     lump(h, 0.250 + 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, -0.05, 0.06, 2.4);
     lump(h, 0.250, 0.180 + fy, 0.074 * fw, 0.074 * fh, chin, 0.00, 0.06, 4.4);
     // 正开脸 blaze: straight up the bridge, widening towards the forehead
+    applyPaintOverlay();
     // 正开脸: a long, clearly visible blaze running from the nose up past the brow
-    lump(h, 0.250, 0.325 + fy, 0.042 * zw, 0.090 * zl, blaze, 0.00, 0.05, 3.7);
-    lump(h, 0.250, 0.450 + fy, 0.034 * zw, 0.080 * zl, blaze, 0.00, 0.05, 6.1);
-    lump(h, 0.250, 0.565 + fy, 0.026 * zw, 0.062 * zl, blaze, 0.00, 0.05, 8.3);
-    lump(h, 0.250, 0.655 + fy, 0.016 * zw, 0.040 * zl, blaze, 0.00, 0.05, 9.7);
+    lump(h, 0.250, 0.310 + fy, 0.058 * zw, 0.086 * zl, blaze, 0.00, 0.05, 3.7);
+    lump(h, 0.250, 0.420 + fy, 0.052 * zw, 0.078 * zl, blaze, 0.00, 0.05, 6.1);
+    lump(h, 0.250, 0.510 + fy, 0.040 * zw, 0.058 * zl, blaze, 0.00, 0.05, 8.3);
     if ('filter' in h) h.filter = 'none';
   }
   if (c.mask) {
@@ -419,7 +419,8 @@ function paintCoat(c) {
     for (const du of [-1, 0, 1]) { g2.beginPath(); g2.ellipse((clamp(sp.x || 0, 0, 1) + du) * TEX, (1 - clamp(sp.y || 0, 0, 1)) * TEX, clamp(sp.rx || 0.02, 0.005, 0.6) * TEX, clamp(sp.ry || 0.02, 0.005, 0.6) * TEX, rot, 0, 7); g2.fill(); }
     g2.restore();
   }
-    bodyTex.t.needsUpdate = headTex.t.needsUpdate = true; M.tail.color.set(c.tail || c.fur); applyPaintOverlay();
+    bodyTex.t.needsUpdate = headTex.t.needsUpdate = true; M.tail.color.set(c.tail || c.fur);
+    if (!pat.includes('tuxedo')) applyPaintOverlay();
 }
 add(head, ball(1, M.head, HEAD_R[0], HEAD_R[1], HEAD_R[2]), 0, 0, 0);
 const tongue = add(head, ball(1, new THREE.MeshBasicMaterial({ color: '#f08a98' }), 0.06, 0.085, 0.04), 0.02, -0.36, 0.6); tongue.visible = false;
