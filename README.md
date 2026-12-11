@@ -37,6 +37,26 @@ cp -R src-tauri/target/release/bundle/macos/7paws.app /Applications/
 
 **自定义花色**：设置 → 外观 → 花色配色 → `自定义花色…`，打开设计台拖滑杆调形状、直接在贴图上画颜色（默认左右对称），保存后写进 `7paws` 数据目录，下次启动生效。
 
+
+### 一句话装好（把这段丢给你的 AI 助手）
+
+```
+帮我在这台电脑上装一个叫 MiloPaws 的桌面小猫（3D 猫，坐在屏幕右下角，可拖动）。
+仓库：https://github.com/BTFzds/MiloPaws
+
+先判断系统，再走对应流程：
+【Windows】下载 https://github.com/BTFzds/MiloPaws/releases/latest 里的 MiloPaws-windows-x64.zip →
+解压到 %LOCALAPPDATA%\Programs\MiloPaws → 运行一次 7paws.exe →
+在桌面创建指向 7paws.exe 的快捷方式（名称 Milo）。若报 WebView2 错误，先装
+Microsoft Edge WebView2 Runtime。
+【macOS】xcode-select --install（若缺）→ 装 Rust（https://sh.rustup.rs）→
+git clone https://github.com/BTFzds/MiloPaws.git → cd MiloPaws → pnpm install →
+pnpm tauri build → 把 src-tauri/target/release/bundle/macos/7paws.app 拷到 /Applications →
+桌面创建一个指向它的别名。
+
+装完确认：屏幕有猫、猫能拖动、桌面有快捷方式。
+```
+
 ## 快速开始
 
 ```bash
