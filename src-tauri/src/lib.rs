@@ -10,6 +10,7 @@ mod keymap_macos;
 mod macos_window;
 mod mcp;
 mod reminder;
+mod paint;
 mod tray;
 #[cfg(all(windows, feature = "win7"))]
 mod win7;
@@ -1294,6 +1295,10 @@ fn run_inner(_restarting: bool) {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            paint::open_design_window,
+            paint::save_paint_pack,
+            paint::load_paint_pack,
+            paint::clear_paint_pack,
             get_settings,
             update_settings,
             open_settings,
