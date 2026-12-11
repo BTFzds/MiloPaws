@@ -363,38 +363,21 @@ function paintCoat(c) {
     lump(h, 0.97, 0.48, 0.11, 0.2, c.patchA, 0, 0.12, 2.6);
   }
   if (pat.includes('tuxedo')) {
-    // [milo] Tuxedo: a white bib from the throat down the chest, a white muzzle, and a blaze up the nose bridge.
-    // Smooth curved panels (instead of calico's wobbly blobs) so the marking reads as one clean shape.
-    const panel = (g, cx, vTop, vBot, wTop, wMid, wBot, color) => {
-      g.fillStyle = color;
-      for (const du of [-1, 0, 1]) {
-        const x = (cx + du) * TEX, yT = (1 - vTop) * TEX, yB = (1 - vBot) * TEX, yM = (yT + yB) / 2;
-        const wT = wTop * TEX, wM = wMid * TEX, wB = wBot * TEX;
-        g.beginPath(); g.moveTo(x - wT, yT);
-        g.bezierCurveTo(x - wM * 1.2, yT + (yM - yT) * 0.5, x - wM, yM - (yM - yT) * 0.22, x - wM, yM);
-        g.bezierCurveTo(x - wM, yM + (yB - yM) * 0.5, x - wB, yB - (yB - yM) * 0.18, x - wB, yB);
-        g.quadraticCurveTo(x, yB + (yB - yM) * 0.10, x + wB, yB);
-        g.bezierCurveTo(x + wB, yB - (yB - yM) * 0.18, x + wM, yM + (yB - yM) * 0.5, x + wM, yM);
-        g.bezierCurveTo(x + wM, yM - (yM - yT) * 0.22, x + wM * 1.2, yT + (yM - yT) * 0.5, x + wT, yT);
-        g.closePath(); g.fill();
-      }
-    };
-    // [milo] each white area takes its own colour so the coat can be tuned part by part
+    // [milo] Same wobbly-blob construction the calico coat uses, so rims read as fur.
+    // Every size is a multiplier from MILO_SHAPE so the live tuner can reshape the face/bib.
     const belly = c.belly || c.patch, chin = c.chin || c.patch, blaze = c.blaze || chin;
-    panel(b, 0.25, 0.94, 0.10, 0.048, 0.132, 0.140, belly);                                           // bib
-    h.fillStyle = chin;
-    for (const du of [-1, 0, 1]) {                                                                   // muzzle / chin mask
-      h.beginPath(); h.ellipse((0.25 + du) * TEX, (1 - 0.230) * TEX, 0.150 * TEX, 0.098 * TEX, 0, 0, 7); h.fill();
-    }
-    h.fillStyle = blaze;
-    for (const du of [-1, 0, 1]) {                                                                   // blaze, nose → between the eyes
-      const x = (0.25 + du) * TEX, yN = (1 - 0.275) * TEX, yF = (1 - 0.485) * TEX, wN = 0.027 * TEX, wF = 0.013 * TEX;
-      h.beginPath(); h.moveTo(x - wN, yN);
-      h.quadraticCurveTo(x - wN * 0.85, (yN + yF) / 2, x - wF, yF);
-      h.lineTo(x + wF, yF);
-      h.quadraticCurveTo(x + wN * 0.85, (yN + yF) / 2, x + wN, yN);
-      h.closePath(); h.fill();
-    }
+    const fw = MILO_SHAPE.faceW, fh = MILO_SHAPE.faceH, fy = MILO_SHAPE.faceY;
+    const bw = MILO_SHAPE.bibW, bd = MILO_SHAPE.bibDepth;
+    const zw = MILO_SHAPE.blazeW, zl = MILO_SHAPE.blazeL;
+    lump(b, 0.250, 0.90, 0.048 * bw, 0.075, belly, 0.00, 0.14, 0.4);
+    lump(b, 0.243, 0.72 - bd * 0.10, 0.125 * bw, 0.155, belly, 0.04, 0.12, 1.7);
+    lump(b, 0.252, 0.50 - bd * 0.14, 0.145 * bw, 0.170, belly, -0.03, 0.11, 3.1);
+    lump(b, 0.247, 0.28 - bd * 0.12, 0.135 * bw, 0.140, belly, 0.05, 0.12, 5.2);
+    lump(h, 0.250 - 0.054 * fw, 0.228 + fy, 0.092 * fw, 0.104 * fh, chin, 0.06, 0.10, 0.9);
+    lump(h, 0.250 + 0.054 * fw, 0.228 + fy, 0.092 * fw, 0.104 * fh, chin, -0.06, 0.10, 2.4);
+    lump(h, 0.250, 0.160 + fy, 0.078 * fw, 0.072 * fh, chin, 0.00, 0.12, 4.4);
+    lump(h, 0.250, 0.330 + fy, 0.030 * zw, 0.072 * zl, blaze, 0.00, 0.10, 3.7);
+    lump(h, 0.250, 0.435 + fy, 0.020 * zw, 0.055 * zl, blaze, 0.00, 0.10, 6.1);
   }
   if (c.mask) {
     const rgb = [1, 3, 5].map(i => parseInt(c.mask.slice(i, i + 2), 16)).join(',');
@@ -531,7 +514,7 @@ function drawLimb(p, shoulder) {
 
 /* ---------- coats and backgrounds ---------- */
 const COATS = [
-  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#141314', patch: '#f8f5ee', belly: '#f8f5ee', chin: '#f8f5ee', blaze: '#f8f5ee', ear: '#141314', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f8f5ee', whiskerOut: '#e6e1d8', stripe: '#141314', leg: '#f8f5ee', legFade: [0.08, 0.16] },
+  { id: 'milo', name: 'Milo', pattern: 'tuxedo', fur: '#141314', patch: '#f8f5ee', belly: '#f8f5ee', chin: '#f8f5ee', blaze: '#f8f5ee', ear: '#141314', inner: '#8f7370', nose: '#2b2321', line: '#8b8f86', eye: '#c8a94a', whisker: '#f8f5ee', whiskerOut: '#e6e1d8', stripe: '#141314', leg: '#f8f5ee', legFade: [0.46, 0.54] },
   { id: 'tuxedo', name: '奶牛猫', fur: '#151515', patch: '#f8f6ef', line: '#8b8f86', eye: '#e2b93b', whisker: '#f4f4ee', stripe: '#151515', inner: '#151515' },
   { id: 'orange', name: '橘猫', pattern: 'tabby', fur: '#e9973f', patch: '#fbe8c9', line: '#7a4312', eye: '#5c8a3a', whisker: '#fffaf0', stripe: '#c26a1f', inner: '#e9973f' },
   { id: 'tabby', name: '狸花猫', pattern: 'tabby', fur: '#a08a6c', patch: '#a08a6c', line: '#3f3324', eye: '#8fae4a', whisker: '#f4f0e4', stripe: '#4d3d2b', inner: '#d9a79a' },
@@ -548,8 +531,9 @@ const COATS = [
 ];
 const WALLS = [['浅色桌面', 'transparent', '#e9ebb6'], ['深色桌面', '#1f2226', '#454c57'], ['蓝色桌面', '#2f5d8a', '#454c57'], ['照片桌面', 'linear-gradient(135deg,#3b2f4a,#b8693f 55%,#e9c46a)', '#454c57']];
 const coatLuma = hex => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; };   // [7paws] brightness judged from the colour itself so photo-derived coats work too
-function applyCoat(c) { const furLum = coatLuma(c.fur); for (const k of ['fur', 'patch', 'line', 'eye', 'whisker', 'stripe', 'inner']) M[k].color.set(c[k]); M.eye2.color.set(c.eye2 || c.eye); M.body.color.set('#ffffff'); M.ear.color.set(c.ear || c.fur); LEG_COAT.base.set(c.fur); LEG_COAT.tip.set(c.leg || c.fur); LEG_COAT.fade = c.legFade || [0.38, 0.62]; paintCoat(c); M.lid.color.set(c.lid || c.fur); whiskers.forEach(w => w.pivot.scale.setScalar(0.78)); { const pale = furLum > 0.78, o = pale ? '#b5b1a2' : '#f1eee2', w = pale ? 0.7 : 1; renderer.domElement.style.filter = [[w, 0], [-w, 0], [0, w], [0, -w]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${o})`).join(' '); } M.shut.color.set(c.shut || (furLum < 0.16 ? c.eye : c.line)); M.whiskerOut.color.set(c.whiskerOut || c.line); if (M.nose) M.nose.color.set(c.nose || (furLum > 0.72 ? '#d98f8f' : '#232427')); muzzle.visible = false; chest.visible = false; hitColor.set(c.eye); }
+function applyCoat(c) { const furLum = coatLuma(c.fur); for (const k of ['fur', 'patch', 'line', 'eye', 'whisker', 'stripe', 'inner']) M[k].color.set(c[k]); M.eye2.color.set(c.eye2 || c.eye); M.body.color.set('#ffffff'); M.ear.color.set(c.ear || c.fur); LEG_COAT.base.set(c.fur); LEG_COAT.tip.set(c.leg || c.fur); LEG_COAT.fade = c.legFade || [MILO_SHAPE.sockTop, MILO_SHAPE.sockTop + 0.08]; paintCoat(c); M.lid.color.set(c.lid || c.fur); whiskers.forEach(w => w.pivot.scale.setScalar(0.78)); { const pale = furLum > 0.78, o = pale ? '#b5b1a2' : '#f1eee2', w = pale ? 0.7 : 1; renderer.domElement.style.filter = [[w, 0], [-w, 0], [0, w], [0, -w]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${o})`).join(' '); } M.shut.color.set(c.shut || (furLum < 0.16 ? c.eye : c.line)); M.whiskerOut.color.set(c.whiskerOut || c.line); if (M.nose) M.nose.color.set(c.nose || (furLum > 0.72 ? '#d98f8f' : '#232427')); muzzle.visible = false; chest.visible = false; hitColor.set(c.eye); }
 let COAT_TUNING = {}, ACTIVE_COAT = 0, CUSTOM_COAT = false;
+const MILO_SHAPE = { faceW: 1, faceH: 1, faceY: 0, blazeW: 1, blazeL: 1, bibW: 1, bibDepth: 1, sockTop: 0.46 };
 const tunedCoat = i => Object.assign({}, COATS[clamp(i, 0, COATS.length - 1)], COAT_TUNING);
 function setCoat(i) { ACTIVE_COAT = i; CUSTOM_COAT = false; applyCoat(tunedCoat(i)); [...stageEl.querySelectorAll('#coats button')].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); }
 function setWall(i) { stageEl.style.background = WALLS[i][1]; deskMat.color.set(WALLS[i][2]); [...stageEl.querySelectorAll('#walls button')].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); }
@@ -971,6 +955,10 @@ return {
     if ('leftMouse' in o) setHanded(!!o.leftMouse);
     if ('coat' in o) setCoat(coatIndex(o.coat));
     if ('coatTuning' in o) { COAT_TUNING = (o.coatTuning && typeof o.coatTuning === 'object') ? o.coatTuning : {}; if (!CUSTOM_COAT) applyCoat(tunedCoat(ACTIVE_COAT)); }
+    if ('coatShape' in o && o.coatShape && typeof o.coatShape === 'object') {
+      Object.assign(MILO_SHAPE, o.coatShape);
+      if (!CUSTOM_COAT) applyCoat(tunedCoat(ACTIVE_COAT));
+    }
     if ('sleepMinutes' in o && !VIEW.get('sleep')) SLEEP_AFTER = (+o.sleepMinutes > 0 ? clamp(+o.sleepMinutes, 1, 120) : 1e12) * 60000;
     if ('idleActions' in o) { idleActions = !!o.idleActions; S.act = null; S.nextAct = performance.now() + rnd(6000, 11000); }
     if ('showKeyLabels' in o) {

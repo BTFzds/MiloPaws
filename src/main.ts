@@ -146,6 +146,14 @@ async function boot() {
   const debugCoat = params.get("previewCoat");
   if (debugCoat && COATS.some((c) => c.id === debugCoat)) settings.coat = debugCoat;
   // Dev-only: ?previewCat=<url-encoded JSON> renders a 「我的猫」 custom coat in the browser preview.
+  const debugShape = params.get("shape");
+  if (debugShape) {
+    try {
+      (window as unknown as { __MILO_SHAPE__?: unknown }).__MILO_SHAPE__ = JSON.parse(debugShape);
+    } catch {
+      /* ignore malformed shape payloads */
+    }
+  }
   const debugCat = params.get("previewCat");
   if (debugCat && !isTauri) {
     try {

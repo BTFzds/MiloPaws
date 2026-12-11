@@ -285,6 +285,8 @@ export class SevenPawsPet {
       idleActions: settings.idleActions,
       showKeyLabels: settings.showKeyLabels,
     };
+    const shapeOverride = (window as unknown as { __MILO_SHAPE__?: Record<string, number> }).__MILO_SHAPE__;
+    if (shapeOverride) options.coatShape = shapeOverride;
     try {
       options.coatTuning = settings.coatTuning ? JSON.parse(settings.coatTuning) : {};
     } catch {
