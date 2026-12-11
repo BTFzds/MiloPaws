@@ -95,6 +95,9 @@ function setPhotoPickerOpen(open: boolean) {
   // The picker is a native window, so the global mouse hook sees clicks in it
   // as "outside the settings window"; tell Rust to hold off auto-closing.
   if (isTauri) void invoke("set_settings_modal", { open }).catch(() => {});
+document.getElementById("coatDesign")?.addEventListener("click", () => {
+  void invoke("open_design_window").catch(() => {});
+});
 }
 
 function disarmDelete() {

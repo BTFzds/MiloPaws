@@ -190,6 +190,23 @@ async function boot() {
     scene.setPaint({ head: "coats/milo-head.png", body: "coats/milo-body.png" });
   }
 
+  // [milo] a coat painted in the design window is stored next to settings.json
+  if (isTauri) {
+    void invoke<{ head: string; body: string; shape: string } | null>("load_paint_pack")
+      .then((pack) => {
+        if (!pack) return;
+        scene.setPaint({ head: pack.head, body: pack.body });
+        if (pack.shape) {
+          try {
+            scene.setShape(JSON.parse(pack.shape) as Record<string, number>);
+          } catch {
+            /* ignore a broken shape file */
+          }
+        }
+      })
+      .catch(() => undefined);
+  }
+
   // [milo] hand-paint bridge: the paint page embeds this window and exchanges textures.
   const paintKey = "milo-paint";
   try {

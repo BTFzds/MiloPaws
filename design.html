@@ -75,6 +75,7 @@
       <button id="import">导入</button>
       <button id="reset">清除</button>
       <button id="export">导出 PNG</button>
+      <button id="saveApp">保存到桌宠</button>
     </div>
   </header>
 
@@ -419,6 +420,28 @@
         });
       };
       input.click();
+    };
+
+    const tauriInvoke = async (cmd, args) => {
+      const internals = window.__TAURI_INTERNALS__;
+      if (!internals || !internals.invoke) throw new Error("not running inside the app");
+      return internals.invoke(cmd, args);
+    };
+
+    document.getElementById("saveApp").onclick = async () => {
+      const button = document.getElementById("saveApp");
+      try {
+        await tauriInvoke("save_paint_pack", {
+          head: softLayer("head").toDataURL("image/png"),
+          body: softLayer("body").toDataURL("image/png"),
+          shape: JSON.stringify(shapeValues()),
+        });
+        button.textContent = "已保存";
+        setTimeout(() => { button.textContent = "保存到桌宠"; }, 1600);
+      } catch (error) {
+        button.textContent = location.protocol.startsWith("http") ? "浏览器里请用导出" : "保存失败";
+        setTimeout(() => { button.textContent = "保存到桌宠"; }, 2200);
+      }
     };
 
     document.getElementById("export").onclick = () => {
