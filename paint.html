@@ -7,83 +7,122 @@
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 20px; display: flex; gap: 22px; align-items: flex-start;
-      font: 14px/1.5 "Microsoft YaHei", system-ui, sans-serif; background: #faf9f6; color: #1d1c1a;
+      margin: 0; padding: 16px 18px 24px; background: #faf9f6; color: #1d1c1a;
+      font: 14px/1.55 "Microsoft YaHei", system-ui, sans-serif;
     }
-    h1 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
-    #frame { width: 400px; height: 400px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; }
-    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-    button, select {
-      font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid #d8d3c6; background: #fff; cursor: pointer;
+    header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    h1 { font-size: 15px; margin: 0 18px 0 0; font-weight: 600; }
+    .group { display: flex; align-items: center; gap: 6px; }
+    .group + .group { margin-left: 6px; padding-left: 12px; border-left: 1px solid #e6e1d4; }
+    button {
+      font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid #d8d3c6;
+      background: #fff; cursor: pointer;
     }
     button:hover { background: #f3efe4; }
     button.on { background: #1d1c1a; color: #fff; border-color: #1d1c1a; }
-    .swatches { display: flex; gap: 6px; }
-    .sw { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbc5b5; cursor: pointer; }
-    .maps { display: flex; gap: 18px; }
-    .map { position: relative; }
-    .map canvas { width: 300px; height: 300px; border-radius: 10px; border: 1px solid #e2ded3; touch-action: none; cursor: crosshair; }
-    .map .hint {
-      position: absolute; top: 4px; font-size: 11px; color: #7d7768; pointer-events: none;
+    input[type="range"] { accent-color: #d9a13a; }
+    .swatches { display: flex; gap: 5px; }
+    .sw {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbc5b5; cursor: pointer;
     }
-    .guide { position: absolute; top: 0; bottom: 16px; width: 1px; background: rgba(0,0,0,.18); pointer-events: none; }
-    .guide span { position: absolute; top: 4px; left: 3px; font-size: 10px; color: #7d7768; white-space: nowrap; }
-    .label { margin: 6px 0 4px; color: #6b675d; font-size: 12px; }
-    .tip { color: #85806f; font-size: 12px; max-width: 300px; }
+    main { display: flex; gap: 18px; align-items: flex-start; }
+    .side { flex: 0 0 auto; width: 380px; }
+    #frame { width: 380px; height: 380px; border: 1px solid #e2ded3; border-radius: 14px; background: #f6d97a; display: block; }
+    .tip { color: #85806f; font-size: 12px; margin: 10px 0 0; }
+    .maps { display: flex; gap: 18px; flex: 1 1 auto; }
+    .map { flex: 0 0 auto; }
+    .map header { margin: 0 0 6px; gap: 8px; }
+    .map h2 { font-size: 13px; margin: 0; font-weight: 600; color: #4a463c; }
+    .frame-wrap { position: relative; width: 420px; height: 420px; }
+    canvas { width: 420px; height: 420px; border: 1px solid #e2ded3; border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
+    .grid { position: absolute; inset: 1px; pointer-events: none; border-radius: 12px; overflow: hidden; }
+    .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.16); }
+    .grid i.major { background: rgba(255,255,255,.32); }
+    .grid b { position: absolute; bottom: 4px; transform: translateX(-50%); font-size: 10px; color: #cfc9b8; font-weight: 400; }
+    .hint { color: #85806f; font-size: 12px; margin-top: 6px; }
+    label { display: inline-flex; align-items: center; gap: 5px; }
   </style>
 </head>
 <body>
-  <div>
+  <header>
     <h1>Milo 手绘配色</h1>
-    <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
-    <p class="tip">左边是实时预览。右边两张是猫的贴图：<b>头部</b>和<b>身体</b>，正面在中间偏左（标了「正面」那条线）。画完自动生效，也会记在本机。</p>
-  </div>
-
-  <div>
-    <div class="toolbar">
+    <div class="group">
       <div class="swatches" id="swatches"></div>
       <input id="color" type="color" value="#f4f0e8" title="自定义颜色" />
-      <label>笔刷 <input id="size" type="range" min="4" max="60" step="1" value="18" /></label>
+    </div>
+    <div class="group">
+      <label>笔刷 <input id="size" type="range" min="6" max="80" step="1" value="28" /></label>
+      <label>羽化 <input id="feather" type="range" min="0" max="100" step="1" value="65" /></label>
       <button id="eraser">橡皮</button>
+    </div>
+    <div class="group">
       <button id="reset">清除手绘</button>
       <button id="export">导出 PNG</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="side">
+      <iframe id="frame" src="index.html?previewCoat=milo" title="cat preview"></iframe>
+      <p class="tip">
+        左边是实时预览。右边是猫的贴图：<b>「正面放大」</b>后，中间就是胸口/正脸，画起来最直观。
+        笔画是羽化的，跟原生毛色叠在一起；橡皮擦掉的是手绘层，露出原本的花色。
+      </p>
     </div>
 
     <div class="maps">
       <div class="map">
-        <div class="label">头部贴图</div>
-        <canvas id="head" width="512" height="512"></canvas>
-        <div class="hint">鼻子在中间，后脑在右边</div>
-        <div class="guide" style="left:25%"><span>正面</span></div>
-        <div class="guide" style="left:75%"><span>背面</span></div>
+        <header>
+          <h2>头部</h2>
+          <button data-zoom="head">正面放大</button>
+        </header>
+        <div class="frame-wrap">
+          <canvas id="head" width="512" height="512"></canvas>
+          <div class="grid" id="gridHead"></div>
+        </div>
+        <div class="hint">鼻子在正中，后脑在两侧</div>
       </div>
+
       <div class="map">
-        <div class="label">身体贴图</div>
-        <canvas id="body" width="512" height="512"></canvas>
-        <div class="hint">胸口在中间偏左</div>
-        <div class="guide" style="left:25%"><span>正面</span></div>
-        <div class="guide" style="left:75%"><span>背面</span></div>
+        <header>
+          <h2>身体</h2>
+          <button data-zoom="body">正面放大</button>
+        </header>
+        <div class="frame-wrap">
+          <canvas id="body" width="512" height="512"></canvas>
+          <div class="grid" id="gridBody"></div>
+        </div>
+        <div class="hint">胸口在正中，后背在两侧</div>
       </div>
     </div>
-  </div>
+  </main>
 
   <script>
     const frame = document.getElementById("frame");
-    const headCanvas = document.getElementById("head");
-    const bodyCanvas = document.getElementById("body");
     const colorInput = document.getElementById("color");
     const sizeInput = document.getElementById("size");
+    const featherInput = document.getElementById("feather");
     const eraserBtn = document.getElementById("eraser");
 
     const PALETTE = ["#121113", "#f4f0e8", "#8f7370", "#c8a94a", "#2b2321", "#e9973f", "#c26a1f"];
-    const state = { color: "#f4f0e8", eraser: false, head: false, body: false, baseHead: null, baseBody: null };
+    const state = { color: "#f4f0e8", eraser: false, zoom: { head: 1, body: 1 } };
 
-    const ctxHead = headCanvas.getContext("2d");
-    const ctxBody = bodyCanvas.getContext("2d");
-    const baseHead = document.createElement("canvas");
-    const baseBody = document.createElement("canvas");
-    baseHead.width = baseBody.width = 512;
-    baseHead.height = baseBody.height = 512;
+    const maps = {
+      head: { canvas: document.getElementById("head"), grid: document.getElementById("gridHead") },
+      body: { canvas: document.getElementById("body"), grid: document.getElementById("gridBody") },
+    };
+    const TEX = 512;
+
+    const base = { head: null, body: null };      // procedural coat snapshot
+    const paintLayer = {};                        // user strokes (transparent)
+    const paintCtx = {};
+    for (const which of ["head", "body"]) {
+      const c = document.createElement("canvas");
+      c.width = c.height = TEX;
+      paintLayer[which] = c;
+      paintCtx[which] = c.getContext("2d");
+    }
 
     for (const [i, hex] of PALETTE.entries()) {
       const el = document.createElement("span");
@@ -92,7 +131,7 @@
       el.title = hex;
       el.onclick = () => { colorInput.value = hex; state.color = hex; };
       document.getElementById("swatches").appendChild(el);
-      if (i === 0) el.onclick();
+      if (i === 1) el.onclick();
     }
     colorInput.oninput = () => { state.color = colorInput.value; };
     eraserBtn.onclick = () => {
@@ -100,84 +139,185 @@
       eraserBtn.classList.toggle("on", state.eraser);
     };
 
-    function reply(type, payload) {
-      frame.contentWindow?.postMessage({ type, ...payload }, "*");
+    function hexToRgba(hex, alpha) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
     }
 
-    function compose(canvas, ctx, base) {
-      ctx.clearRect(0, 0, 512, 512);
-      if (base) ctx.drawImage(base, 0, 0);
+    // ---- view: zoom around the front (u = 0.25) --------------------------------
+    function viewOf(which) {
+      const z = state.zoom[which];
+      const width = TEX / z;
+      const x0 = 0.25 * TEX - width / 2;
+      return { z, x0, width };
     }
 
-    // paint layer lives in an offscreen canvas so "eraser" reveals the procedural coat
-    const paintHead = document.createElement("canvas");
-    const paintBody = document.createElement("canvas");
-    paintHead.width = paintBody.width = 512;
-    paintHead.height = paintBody.height = 512;
-    const paintHeadCtx = paintHead.getContext("2d");
-    const paintBodyCtx = paintBody.getContext("2d");
+    function drawGrid(which) {
+      const host = maps[which].grid;
+      const { z, x0, width } = viewOf(which);
+      host.innerHTML = "";
+      for (let i = 0; i <= 8; i++) {
+        const u = (x0 + (width * i) / 8) / TEX;
+        if (u < 0 || u > 1) continue;
+        const line = document.createElement("i");
+        line.style.left = `${(i / 8) * 100}%`;
+        if (Math.abs(u - 0.25) < 0.001) line.className = "major";
+        host.appendChild(line);
+        if (i % 4 === 0) {
+          const label = document.createElement("b");
+          label.style.left = `${(i / 8) * 100}%`;
+          label.textContent = u.toFixed(2);
+          host.appendChild(label);
+        }
+      }
+      if (z === 1) {
+        const mid = document.createElement("b");
+        mid.style.left = "25%";
+        mid.style.color = "#f2d98a";
+        mid.textContent = "正面";
+        host.appendChild(mid);
+      }
+    }
 
     function redraw(which) {
-      const display = which === "head" ? ctxHead : ctxBody;
-      const base = which === "head" ? state.baseHead : state.baseBody;
-      const layer = which === "head" ? paintHead : paintBody;
-      display.clearRect(0, 0, 512, 512);
-      if (base) display.drawImage(base, 0, 0);
-      display.drawImage(layer, 0, 0);
+      const { canvas } = maps[which];
+      const ctx = canvas.getContext("2d");
+      const { z, x0 } = viewOf(which);
+      ctx.clearRect(0, 0, TEX, TEX);
+      ctx.imageSmoothingEnabled = true;
+      ctx.save();
+      ctx.scale(z, 1);
+      ctx.translate(-x0, 0);
+      for (const offset of [-TEX, 0, TEX]) {
+        const dx = offset;
+        if (base[which]) ctx.drawImage(base[which], dx, 0);
+        ctx.drawImage(paintLayer[which], dx, 0);
+      }
+      ctx.restore();
     }
 
-    function send() {
-      reply("milo-paint", { head: paintHead.toDataURL("image/png"), body: paintBody.toDataURL("image/png") });
+    function strokeDab(which, x, y, radius) {
+      const ctx = paintCtx[which];
+      const feather = Number(featherInput.value) / 100;
+      const solid = state.eraser ? "destination-out" : "source-over";
+      ctx.globalCompositeOperation = solid;
+      if (feather < 0.02) {
+        ctx.fillStyle = state.eraser ? "#000" : state.color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      const inner = radius * (1 - feather);
+      const grad = ctx.createRadialGradient(x, y, Math.max(0.5, inner), x, y, radius);
+      if (state.eraser) {
+        grad.addColorStop(0, "rgba(0,0,0,1)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+      } else {
+        grad.addColorStop(0, hexToRgba(state.color, 1));
+        grad.addColorStop(0.72, hexToRgba(state.color, 0.55));
+        grad.addColorStop(1, hexToRgba(state.color, 0));
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    function attach(canvas, which) {
+    function toTexture(which, event) {
+      const { canvas } = maps[which];
+      const rect = canvas.getBoundingClientRect();
+      const px = ((event.clientX - rect.left) / rect.width) * TEX;
+      const py = ((event.clientY - rect.top) / rect.height) * TEX;
+      const { x0, width } = viewOf(which);
+      return { x: x0 + (px / TEX) * width, y: py };
+    }
+
+    function attach(which) {
+      const { canvas } = maps[which];
       let drawing = false;
-      const paintCtx = which === "head" ? paintHeadCtx : paintBodyCtx;
-      const toTex = (ev) => {
-        const r = canvas.getBoundingClientRect();
-        return { x: (ev.clientX - r.left) * 512 / r.width, y: (ev.clientY - r.top) * 512 / r.height };
-      };
-      const stroke = (ev) => {
-        if (!drawing) return;
-        const { x, y } = toTex(ev);
+      let last = null;
+      const stamp = (point) => {
         const radius = Number(sizeInput.value) / 2;
-        paintCtx.globalCompositeOperation = state.eraser ? "destination-out" : "source-over";
-        paintCtx.fillStyle = state.color;
-        paintCtx.beginPath();
-        paintCtx.arc(x, y, radius, 0, Math.PI * 2);
-        paintCtx.fill();
+        // paint on the wrap seam too, so strokes crossing u=0/1 stay continuous
+        for (const offset of [-TEX, 0, TEX]) {
+          const x = point.x + offset;
+          if (x < -radius || x > TEX + radius) continue;
+          strokeDab(which, x, point.y, radius);
+        }
+      };
+      const step = (point) => {
+        const radius = Number(sizeInput.value) / 2;
+        if (!last) { stamp(point); last = point; return; }
+        const dx = point.x - last.x;
+        const dy = point.y - last.y;
+        const dist = Math.hypot(dx, dy);
+        const spacing = Math.max(1.2, radius * 0.22);
+        const steps = Math.max(1, Math.ceil(dist / spacing));
+        for (let i = 1; i <= steps; i++) {
+          stamp({ x: last.x + (dx * i) / steps, y: last.y + (dy * i) / steps });
+        }
+        last = point;
+      };
+      canvas.addEventListener("pointerdown", (event) => {
+        drawing = true;
+        last = null;
+        canvas.setPointerCapture(event.pointerId);
+        step(toTexture(which, event));
+        redraw(which);
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        if (!drawing) return;
+        step(toTexture(which, event));
         redraw(which);
         scheduleSend();
-      };
-      canvas.addEventListener("pointerdown", (ev) => {
-        drawing = true;
-        canvas.setPointerCapture(ev.pointerId);
-        stroke(ev);
       });
-      canvas.addEventListener("pointermove", stroke);
-      canvas.addEventListener("pointerup", () => { drawing = false; send(); });
-      canvas.addEventListener("pointerleave", () => { if (drawing) { drawing = false; send(); } });
+      const stop = () => { if (!drawing) return; drawing = false; last = null; send(); };
+      canvas.addEventListener("pointerup", stop);
+      canvas.addEventListener("pointercancel", stop);
+      canvas.addEventListener("pointerleave", stop);
     }
-    attach(headCanvas, "head");
-    attach(bodyCanvas, "body");
+    attach("head");
+    attach("body");
 
     let sendTimer = 0;
     function scheduleSend() {
       if (sendTimer) return;
-      sendTimer = window.setTimeout(() => { sendTimer = 0; send(); }, 180);
+      sendTimer = window.setTimeout(() => { sendTimer = 0; send(); }, 160);
+    }
+
+    function send() {
+      frame.contentWindow?.postMessage({
+        type: "milo-paint",
+        head: paintLayer.head.toDataURL("image/png"),
+        body: paintLayer.body.toDataURL("image/png"),
+      }, "*");
+    }
+
+    for (const btn of document.querySelectorAll("[data-zoom]")) {
+      btn.onclick = () => {
+        const which = btn.dataset.zoom;
+        state.zoom[which] = state.zoom[which] === 1 ? 2 : 1;
+        btn.classList.toggle("on", state.zoom[which] !== 1);
+        drawGrid(which);
+        redraw(which);
+      };
     }
 
     document.getElementById("reset").onclick = () => {
-      paintHeadCtx.clearRect(0, 0, 512, 512);
-      paintBodyCtx.clearRect(0, 0, 512, 512);
-      redraw("head");
-      redraw("body");
-      reply("milo-paint-clear", {});
+      for (const which of ["head", "body"]) {
+        paintCtx[which].clearRect(0, 0, TEX, TEX);
+        redraw(which);
+      }
+      frame.contentWindow?.postMessage({ type: "milo-paint-clear" }, "*");
       try { localStorage.removeItem("milo-paint"); } catch { /* ignore */ }
     };
 
     document.getElementById("export").onclick = () => {
-      const pack = { head: paintHead.toDataURL("image/png"), body: paintBody.toDataURL("image/png") };
+      const pack = {
+        head: paintLayer.head.toDataURL("image/png"),
+        body: paintLayer.body.toDataURL("image/png"),
+      };
       const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -185,6 +325,20 @@
       a.click();
       URL.revokeObjectURL(a.href);
     };
+
+    // One sample stroke so the feathering is visible without drawing by hand (?demo).
+    function drawDemoStroke() {
+      state.color = "#f4f0e8";
+      document.getElementById("feather").value = "80";
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        strokeDab("head", 128 + Math.sin(t * Math.PI) * 60, 300 + t * 40, 22);
+        strokeDab("body", 128 + Math.sin(t * Math.PI) * 46, 380 + t * 30, 22);
+      }
+      redraw("head");
+      redraw("body");
+      send();
+    }
 
     window.addEventListener("message", (event) => {
       const data = event.data;
@@ -196,16 +350,18 @@
         img.src = src;
       });
       Promise.all([load(data.head), load(data.body)]).then(([h, b]) => {
-        if (h) { baseHead.getContext("2d").drawImage(h, 0, 0); state.baseHead = baseHead; }
-        if (b) { baseBody.getContext("2d").drawImage(b, 0, 0); state.baseBody = baseBody; }
-        redraw("head");
-        redraw("body");
+        base.head = h;
+        base.body = b;
+        for (const which of ["head", "body"]) { drawGrid(which); redraw(which); }
+        if (location.search.includes("demo")) drawDemoStroke();
       });
     });
 
     frame.addEventListener("load", () => {
-      setTimeout(() => reply("milo-need-textures", {}), 600);
+      setTimeout(() => frame.contentWindow?.postMessage({ type: "milo-need-textures" }, "*"), 600);
     });
+
+    for (const which of ["head", "body"]) { drawGrid(which); redraw(which); }
   </script>
 </body>
 </html>
