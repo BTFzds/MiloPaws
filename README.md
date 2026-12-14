@@ -18,58 +18,32 @@
 
 ## 安装（给同事）
 
-**Windows（推荐，免编译）** — [下载 MiloPaws-windows-x64.zip](https://github.com/BTFzds/MiloPaws/releases/latest)
+全部平台都有现成安装包：[**Releases**](https://github.com/BTFzds/MiloPaws/releases/latest)
 
-1. 解压到 `%LOCALAPPDATA%\Programs\MiloPaws`
-2. 双击 `7paws.exe`，猫出现在屏幕右下角
-3. 右键小猫或托盘图标 → 设置 / 换花色 / 退出
+| 系统 | 文件 |
+| --- | --- |
+| Windows x64 | `MiloPaws-0.6.0-windows-x64-setup.exe`（安装版）/ `...-x64-portable.zip`（免安装） |
+| Windows ARM64 | `MiloPaws-0.6.0-windows-arm64-setup.exe` / `...-arm64-portable.zip` |
+| macOS Apple Silicon | `MiloPaws-0.6.0-macos-arm64.dmg` |
+| macOS Intel | `MiloPaws-0.6.0-macos-x64.dmg` |
 
-**macOS** — 目前没有预编译包，需要本地构建：
+- **Windows**：双击 setup.exe 装完即用；猫在屏幕右下角，右键小猫或托盘图标打开菜单
+- **macOS**：把 dmg 里的 `7paws.app` 拖进 `/Applications`。包没做公证，首次打开若被拦，右键 → 打开，或 `xattr -dr com.apple.quarantine /Applications/7paws.app`
+- **自定义花色**：设置 → 外观 → 花色配色 → `自定义花色…`（滑杆调形状 + 贴图手绘，默认左右对称）
 
-```bash
-xcode-select --install                       # 一次即可
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-git clone https://github.com/BTFzds/MiloPaws.git && cd MiloPaws
-pnpm install
-pnpm tauri build                             # 产物在 src-tauri/target/release/bundle/macos/
-cp -R src-tauri/target/release/bundle/macos/7paws.app /Applications/
-```
-
-**自定义花色**：设置 → 外观 → 花色配色 → `自定义花色…`，打开设计台拖滑杆调形状、直接在贴图上画颜色（默认左右对称），保存后写进 `7paws` 数据目录，下次启动生效。
-
-
-### 一句话装好（把这段丢给你的 AI 助手）
-
-```
-帮我在这台电脑上装一个叫 MiloPaws 的桌面小猫（3D 猫，坐在屏幕右下角，可拖动）。
-仓库：https://github.com/BTFzds/MiloPaws
-
-先判断系统，再走对应流程：
-【Windows】下载 https://github.com/BTFzds/MiloPaws/releases/latest 里的 MiloPaws-windows-x64.zip →
-解压到 %LOCALAPPDATA%\Programs\MiloPaws → 运行一次 7paws.exe →
-在桌面创建指向 7paws.exe 的快捷方式（名称 Milo）。若报 WebView2 错误，先装
-Microsoft Edge WebView2 Runtime。
-【macOS】xcode-select --install（若缺）→ 装 Rust（https://sh.rustup.rs）→
-git clone https://github.com/BTFzds/MiloPaws.git → cd MiloPaws → pnpm install →
-pnpm tauri build → 把 src-tauri/target/release/bundle/macos/7paws.app 拷到 /Applications →
-桌面创建一个指向它的别名。
-
-装完确认：屏幕有猫、猫能拖动、桌面有快捷方式。
-```
-
-## 快速开始
+## 从源码构建
 
 ```bash
 pnpm install
 pnpm dev          # 浏览器预览：http://localhost:1420/?previewCoat=milo
 pnpm tauri:dev    # 桌面端开发
-pnpm tauri:build  # 打包安装包（需要 Rust + MSVC C++ 生成工具 + WebView2）
+pnpm tauri:build  # 打包（Windows 需 Rust + MSVC C++ 工作负载；macOS 需 Xcode CLT）
 ```
 
 Windows 打包前置：Rust（`rustup`）+ Visual Studio「使用 C++ 的桌面开发」工作负载；macOS 打包前置：Xcode Command Line Tools。
-只想看效果不想编译，用 `pnpm dev` 即可（浏览器版没有全局键鼠钩子）。
 
 关于颜色的更多说明见 [MILO-NOTES.md](MILO-NOTES.md)。
+
 
 ---
 <div align="center">
