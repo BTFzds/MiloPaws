@@ -1,4 +1,4 @@
-﻿"""Push the local MiloPaws working tree to GitHub through the REST API.
+"""Push the local MiloPaws working tree to GitHub through the REST API.
 
 `git push` is blocked on this network (github.com connections are reset), but
 api.github.com is reachable, so we upload blobs, build one tree, commit it and
@@ -76,13 +76,10 @@ def main():
     print("parent:", parents, flush=True)
 
     files = [f for f in subprocess.check_output(["git", "-c", "core.quotepath=false", "ls-files"], cwd=ROOT, text=True, encoding="utf-8").splitlines() if f]
-    # GitHub rejects .github/workflows/** unless the token carries the `workflow` scope
-    # (it answers 404 instead of 403), so skip them here and add them later after
-    # `gh auth refresh -s workflow`.
-    skipped = [f for f in files if f.startswith(".github/workflows/")]
-    files = [f for f in files if not f.startswith(".github/workflows/")]
-    if skipped:
-        print(f"skipping {len(skipped)} workflow file(s): token lacks the `workflow` scope", flush=True)
+    # The token carries the `workflow` scope, so workflow files travel with the rest.
+    include_workflows = True
+    if not include_workflows:
+        files = [f for f in files if not f.startswith(".github/workflows/")]
     print(f"files: {len(files)}", flush=True)
 
     entries = []
