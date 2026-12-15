@@ -11,6 +11,7 @@ mod macos_window;
 mod mcp;
 mod reminder;
 mod paint;
+mod sounds;
 mod tray;
 #[cfg(all(windows, feature = "win7"))]
 mod win7;
@@ -469,6 +470,11 @@ fn update_settings(
     s.purr_sleep = patch.purr_sleep;
     s.sfx_keyboard = patch.sfx_keyboard;
     s.sfx_volume = patch.sfx_volume;
+    s.sfx_enter = patch.sfx_enter;
+    s.sfx_space = patch.sfx_space;
+    s.outfit_hat = patch.outfit_hat;
+    s.outfit_scarf = patch.outfit_scarf;
+    s.outfit_body = patch.outfit_body;
     s.autostart = patch.autostart;
     s.privacy_mode = patch.privacy_mode;
     s.left_mouse = patch.left_mouse;
@@ -1297,6 +1303,10 @@ fn run_inner(_restarting: bool) {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            sounds::list_sounds,
+            sounds::save_sound,
+            sounds::read_sound,
+            sounds::delete_sound,
             paint::open_design_window,
             paint::save_paint_pack,
             paint::load_paint_pack,

@@ -301,6 +301,11 @@ export class SevenPawsPet {
       sleepMinutes: settings.sleepMinutes,
       idleActions: settings.idleActions,
       showKeyLabels: settings.showKeyLabels,
+      outfit: {
+        hat: settings.outfitHat || "none",
+        scarf: settings.outfitScarf || "none",
+        body: settings.outfitBody || "none",
+      },
     };
     const shapeOverride = (window as unknown as { __MILO_SHAPE__?: Record<string, number> }).__MILO_SHAPE__;
     if (shapeOverride) options.coatShape = shapeOverride;

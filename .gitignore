@@ -13,3 +13,5 @@ dev-cat-url.mjs
 
 dist-release/
 release-upload-url.txt
+
+sound/

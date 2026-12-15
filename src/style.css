@@ -907,3 +907,14 @@ body.settings-body .menu-head {
   letter-spacing: 0.02em;
   color: var(--muted);
 }
+
+/* [milo] full-width dropdowns in the settings panel (key sound, outfits) */
+.sfx-select {
+  width: 100%;
+  font: inherit;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid #d8d3c6;
+  background: #fff;
+  color: inherit;
+}

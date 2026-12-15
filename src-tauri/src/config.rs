@@ -37,6 +37,16 @@ pub struct AppSettings {
     pub sfx_keyboard: String,
     #[serde(default = "sfx_volume_default")]
     pub sfx_volume: f32,
+    #[serde(default = "sfx_keyboard_default")]
+    pub sfx_enter: String,
+    #[serde(default)]
+    pub sfx_space: String,
+    #[serde(default = "none_text")]
+    pub outfit_hat: String,
+    #[serde(default = "none_text")]
+    pub outfit_scarf: String,
+    #[serde(default = "none_text")]
+    pub outfit_body: String,
     pub autostart: bool,
     pub run_as_admin: bool,
     pub privacy_mode: bool,
@@ -73,6 +83,11 @@ impl Default for AppSettings {
             purr_sleep: false,
             sfx_keyboard: sfx_keyboard_default(),
             sfx_volume: sfx_volume_default(),
+            sfx_enter: sfx_keyboard_default(),
+            sfx_space: String::new(),
+            outfit_hat: none_text(),
+            outfit_scarf: none_text(),
+            outfit_body: none_text(),
             autostart: false,
             run_as_admin: false,
             privacy_mode: false,
@@ -104,6 +119,10 @@ fn sfx_keyboard_default() -> String {
     "click".to_string()
 }
 
+fn none_text() -> String {
+    "none".to_string()
+}
+
 fn is_slug(value: &str) -> bool {
     (1..=32).contains(&value.len())
         && !value.starts_with('-')
@@ -126,6 +145,15 @@ impl AppSettings {
             "click" | "miao" | "realgun" | "wow" | "gang" | "niganma" | "xiannv"
         ) {
             self.sfx_keyboard = sfx_keyboard_default();
+        }
+        if !matches!(self.outfit_hat.as_str(), "none" | "santa" | "newyear") {
+            self.outfit_hat = none_text();
+        }
+        if !matches!(self.outfit_scarf.as_str(), "none" | "red" | "gold") {
+            self.outfit_scarf = none_text();
+        }
+        if !matches!(self.outfit_body.as_str(), "none" | "red" | "newyear") {
+            self.outfit_body = none_text();
         }
         self.sleep_minutes = self.sleep_minutes.min(120);
         self.reminder_interval_minutes = self.reminder_interval_minutes.clamp(1, 1440);
