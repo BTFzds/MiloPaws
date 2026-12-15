@@ -95,19 +95,29 @@
             <option value="none" data-i18n="menu.outfitNone">不戴</option>
             <option value="santa" data-i18n="menu.outfitSanta">圣诞帽</option>
             <option value="newyear" data-i18n="menu.outfitNewYear">新年帽</option>
+            <option value="bunny" data-i18n="menu.outfitBunny">兔耳朵</option>
+            <option value="crown" data-i18n="menu.outfitCrown">小皇冠</option>
           </select>
           <div class="menu-label" style="margin-top:6px"><span data-i18n="menu.outfitScarf">围巾</span></div>
           <select id="outfitScarf" class="sfx-select">
             <option value="none" data-i18n="menu.outfitNone">不戴</option>
             <option value="red" data-i18n="menu.outfitScarfRed">红围巾</option>
             <option value="gold" data-i18n="menu.outfitScarfGold">金边围巾</option>
+            <option value="green" data-i18n="menu.outfitScarfGreen">绿围巾</option>
           </select>
           <div class="menu-label" style="margin-top:6px"><span data-i18n="menu.outfitBody">上衣</span></div>
           <select id="outfitBody" class="sfx-select">
             <option value="none" data-i18n="menu.outfitNone">不穿</option>
             <option value="red" data-i18n="menu.outfitBodyRed">红色冬装</option>
             <option value="newyear" data-i18n="menu.outfitBodyNewYear">新年唐装</option>
+            <option value="stripe" data-i18n="menu.outfitBodyStripe">条纹毛衣</option>
           </select>
+          <div class="outfit-presets">
+            <button class="btn ghost" data-outfit="santa|red|red" type="button" data-i18n="menu.outfitPresetXmas">圣诞</button>
+            <button class="btn ghost" data-outfit="newyear|gold|newyear" type="button" data-i18n="menu.outfitPresetNewYear">新年</button>
+            <button class="btn ghost" data-outfit="bunny|green|stripe" type="button" data-i18n="menu.outfitPresetWinter">冬日</button>
+            <button class="btn ghost" data-outfit="none|none|none" type="button" data-i18n="menu.outfitPresetNone">全脱</button>
+          </div>
         </div>
 
         <div id="customCoat" class="menu-section custom-coat" hidden>

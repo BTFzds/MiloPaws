@@ -1270,6 +1270,12 @@ function bindControls() {
   outfitBodyInput.addEventListener("change", () => {
     void saveSettings({ outfitBody: outfitBodyInput.value });
   });
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-outfit]")) {
+    button.addEventListener("click", () => {
+      const [hat, scarf, body] = (button.dataset.outfit || "none|none|none").split("|");
+      void saveSettings({ outfitHat: hat, outfitScarf: scarf, outfitBody: body });
+    });
+  }
   sfxVolumeInput.addEventListener("input", () => {
     if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(Number(sfxVolumeInput.value) * 100)}%`;
   });

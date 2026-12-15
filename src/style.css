@@ -918,3 +918,6 @@ body.settings-body .menu-head {
   background: #fff;
   color: inherit;
 }
+
+.outfit-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.outfit-presets .btn { flex: 1 1 0; min-width: 64px; padding: 4px 6px; }
