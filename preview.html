@@ -24,6 +24,11 @@
     // start from the coat the app ships with, so the designer edits what you see on the desktop
     api.setPaint({ head: "/coats/milo-head.png", body: "/coats/milo-body.png" });
 
+    const q = new URLSearchParams(location.search);
+    if (q.has("hat") || q.has("scarf") || q.has("body")) {
+      api.setOptions({ outfit: { hat: q.get("hat") || "none", scarf: q.get("scarf") || "none", body: q.get("body") || "none" } });
+    }
+
     window.addEventListener("message", (event) => {
       const data = event.data;
       if (!data || typeof data.type !== "string") return;

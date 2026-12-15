@@ -468,7 +468,84 @@ const stripes = [-0.2, 0, 0.2].map(x => ({ x, mesh: makePatch(M.stripe, 3) }));
 // Whiskers: three separate hairs per side, each rooted at its own spot on the cheek; light over the face, coat-dark beyond it.
 const whiskers = [];
 for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-  const pivot = new THREE.Group(); head.add(pivot);
+  /* ---------- [milo] outfits: hats, scarves and winter vests ---------- */
+const OUTFIT = { hat: 'none', scarf: 'none', body: 'none' };
+const cloth = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
+const outfitMeshes = [];
+const addOutfit = (name, mesh) => { mesh.visible = false; outfitMeshes.push({ name, mesh }); return mesh; };
+
+// hat: sits on the skull, parented to the head so it follows every tilt
+const hatRed = new THREE.Group();
+{ const cone = add(hatRed, new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.62, 24), cloth('#c23b2e')), 0, 0.34, 0);
+  const tip = add(hatRed, new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), cloth('#f4f0e8')), 0.07, 0.68, 0.02);
+  const brim = add(hatRed, new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.1, 12, 28), cloth('#f4f0e8')), 0, 0.04, 0);
+  brim.rotation.x = Math.PI / 2; hatRed.rotation.z = -0.1; hatRed.position.set(0, 0.5, 0.02); }
+const hatNewYear = new THREE.Group();
+{ const cap = add(hatNewYear, new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.4, 24), cloth('#a8261d')), 0, 0.26, 0);
+  const band = add(hatNewYear, new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.065, 10, 28), cloth('#d9b24c')), 0, 0.06, 0);
+  band.rotation.x = Math.PI / 2;
+  add(hatNewYear, new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), cloth('#d9b24c')), 0, 0.5, 0);
+  hatNewYear.position.set(0, 0.5, 0.02); }
+head.add(hatRed, hatNewYear);
+addOutfit('hat:santa', hatRed); addOutfit('hat:newyear', hatNewYear);
+
+// scarf: a ring round the neck with a hanging end, parented to the torso
+const scarfRed = new THREE.Group();
+{ const ring = add(scarfRed, new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.13, 12, 28), cloth('#b3302a')), 0, 2.02, 0.08);
+  ring.rotation.x = Math.PI / 2;
+  const end = add(scarfRed, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.1), cloth('#b3302a')), 0.22, 1.7, 0.5);
+  end.rotation.x = -0.18; }
+const scarfGold = new THREE.Group();
+{ const ring = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.13, 12, 28), cloth('#a8261d')), 0, 2.02, 0.08);
+  ring.rotation.x = Math.PI / 2;
+  const trim = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 8, 28), cloth('#d9b24c')), 0, 2.14, 0.08);
+  trim.rotation.x = Math.PI / 2;
+  const end = add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.1), cloth('#a8261d')), 0.22, 1.7, 0.5);
+  end.rotation.x = -0.18;
+  add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.11), cloth('#d9b24c')), 0.24, 1.37, 0.56); }
+torso.add(scarfRed, scarfGold);
+addOutfit('scarf:red', scarfRed); addOutfit('scarf:gold', scarfGold);
+
+// vest: same parametric torso shell, a little larger, covering the belly to the shoulders
+const makeVestGeometry = (y0, y1, grow) => new THREE.ParametricGeometry((u, v, out) => {
+  const y = y0 + v * (y1 - y0), a = u * Math.PI * 2, close = Math.sqrt(1 - (1 - Math.min(1, y / 0.12)) ** 2);
+  const f = (1 + (NECK_W - 1) * smooth(1.15, 1.95, y)) * (1 + (SHOULDER_W - 1) * smooth(0.55, 1.4, y) * (1 - smooth(1.6, 2.25, y))) * (1 + 0.34 * smooth(1.72, 2.2, y));
+  const g = 1 + (f / (1 + 0.34 * smooth(1.72, 2.2, y)) - 1) * 0.3, top = 1 - 0.8 * smooth(2.17, 2.46, y);
+  out.set(Math.cos(a) * halfW(y) * f * close * top * grow, y, midZ(y) + 0.1 * (1 - top) + Math.sin(a) * halfD(y) * g * close * top * grow);
+}, 48, 24);
+const vestRed = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#b5322e'));
+const vestNewYear = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#9d231c'));
+const vestTrim = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#d9b24c'));
+torso.add(vestRed, vestNewYear, vestTrim);
+addOutfit('body:red', vestRed); addOutfit('body:newyear', vestNewYear); addOutfit('body:newyear-trim', vestTrim);
+let vestKey = '';
+function rebuildVests() {
+  const key = `${NECK_W}:${SHOULDER_W}`;
+  if (key === vestKey) return;
+  vestKey = key;
+  for (const mesh of [vestRed, vestNewYear, vestTrim]) { mesh.geometry.dispose(); }
+  vestRed.geometry = makeVestGeometry(0.62, 1.9, 1.12);
+  vestNewYear.geometry = makeVestGeometry(0.62, 1.9, 1.12);
+  vestTrim.geometry = makeVestGeometry(0.6, 0.72, 1.14);
+}
+function applyOutfit(o) {
+  if (o && typeof o === 'object') Object.assign(OUTFIT, o);
+  rebuildVests();
+  const on = {
+    'hat:santa': OUTFIT.hat === 'santa',
+    'hat:newyear': OUTFIT.hat === 'newyear',
+    'scarf:red': OUTFIT.scarf === 'red',
+    'scarf:gold': OUTFIT.scarf === 'gold',
+    'body:red': OUTFIT.body === 'red',
+    'body:newyear': OUTFIT.body === 'newyear',
+    'body:newyear-trim': OUTFIT.body === 'newyear',
+  };
+  for (const { name, mesh } of outfitMeshes) mesh.visible = !!on[name];
+  // the chest fluff pokes through a vest, so tuck it away while one is worn
+  if (chest) chest.visible = OUTFIT.body === 'none';
+}
+
+const pivot = new THREE.Group(); head.add(pivot);
   const pts = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(s * 0.24, 0.005, 0), V(s * 0.44, -0.075, 0)).getPoints(14);
   pivot.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(0, 7)), 8, 0.008, 5), M.whisker));
   pivot.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(6)), 10, 0.008, 5), M.whiskerOut));
@@ -982,6 +1059,7 @@ return {
     if ('followKeys' in o) { followKeys = !!o.followKeys; if (!followKeys) { [...S.down.keys()].forEach(keyUp); shownKeys = new Set(); downAt.clear(); } }
     if ('leftMouse' in o) setHanded(!!o.leftMouse);
     if ('coat' in o) setCoat(coatIndex(o.coat));
+    if ('outfit' in o) applyOutfit(o.outfit);
     if ('coatTuning' in o) { COAT_TUNING = (o.coatTuning && typeof o.coatTuning === 'object') ? o.coatTuning : {}; if (!CUSTOM_COAT) applyCoat(tunedCoat(ACTIVE_COAT)); }
     if ('coatShape' in o && o.coatShape && typeof o.coatShape === 'object') {
       Object.assign(MILO_SHAPE, o.coatShape);

@@ -21,7 +21,7 @@ fn paint_dir() -> PathBuf {
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-fn base64_decode(input: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn decode_base64(input: &str) -> Result<Vec<u8>, String> {
     let mut out = Vec::with_capacity(input.len() / 4 * 3);
     let mut buffer = 0u32;
     let mut bits = 0u32;
@@ -43,7 +43,7 @@ fn base64_decode(input: &str) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
-fn base64_encode(data: &[u8]) -> String {
+pub(crate) fn encode_base64(data: &[u8]) -> String {
     let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
     for chunk in data.chunks(3) {
         let b = [
@@ -76,7 +76,7 @@ fn strip_prefix(data_url: &str) -> &str {
 }
 
 fn to_data_url(png: &[u8]) -> String {
-    format!("data:image/png;base64,{}", base64_encode(png))
+    format!("data:image/png;base64,{}", encode_base64(png))
 }
 
 #[tauri::command]
@@ -84,7 +84,7 @@ pub fn save_paint_pack(head: String, body: String, shape: String) -> Result<(), 
     let dir = paint_dir();
     fs::create_dir_all(&dir).map_err(|e| format!("cannot create {dir:?}: {e}"))?;
     for (name, data) in [("head.png", &head), ("body.png", &body)] {
-        let bytes = base64_decode(strip_prefix(data)).map_err(|e| format!("{name}: {e}"))?;
+        let bytes = decode_base64(strip_prefix(data)).map_err(|e| format!("{name}: {e}"))?;
         fs::write(dir.join(name), bytes).map_err(|e| format!("cannot write {name}: {e}"))?;
     }
     fs::write(dir.join("shape.json"), shape).map_err(|e| format!("cannot write shape: {e}"))?;

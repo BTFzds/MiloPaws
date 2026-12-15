@@ -25,6 +25,18 @@ class CatAudio {
   private sounds = new Map<string, AudioBuffer>();
   private soundLoading = new Set<string>();
   private lastKeyAt = 0;
+  /** Per-key overrides, e.g. { Enter: "realgun" }. */
+  private special: Record<string, string> = {};
+  /** Uploaded sounds: id -> data URL. */
+  private custom = new Map<string, string>();
+
+  setSpecial(special: Record<string, string>): void {
+    this.special = special;
+  }
+
+  setCustomSounds(entries: { id: string; data: string }[]): void {
+    this.custom = new Map(entries.map((entry) => [entry.id, entry.data]));
+  }
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
@@ -98,14 +110,21 @@ class CatAudio {
     this.playSample(KEY_SOUND_FILES.miao);
   }
 
-  /** The sound for one key press: a bundled sample, or a synthesized click. */
-  playKey(): void {
+  private urlFor(id: string): string | null {
+    if (id.startsWith("custom:")) return this.custom.get(id.slice("custom:".length)) ?? null;
+    return (KEY_SOUND_FILES as Record<string, string>)[id] ?? null;
+  }
+
+  /** The sound for one key press: a bundled sample, an uploaded one, or a synthesized click. */
+  playKey(code?: string): void {
     const now = performance.now();
     if (now - this.lastKeyAt < 45) return;
     this.lastKeyAt = now;
 
-    if (this.keySound !== "click") {
-      this.playSample(KEY_SOUND_FILES[this.keySound]);
+    const id = (code && this.special[code]) || this.keySound;
+    if (id && id !== "click") {
+      const url = this.urlFor(id);
+      if (url) this.playSample(url);
       return;
     }
 

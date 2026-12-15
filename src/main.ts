@@ -53,6 +53,26 @@ function applyStreamBackdrop() {
 
 function applySfx(next: AppSettings) {
   catAudio.setKeyboard((next.sfxKeyboard || "click") as Parameters<typeof catAudio.setKeyboard>[0], next.sfxVolume);
+  catAudio.setSpecial({ Enter: next.sfxEnter || "", Space: next.sfxSpace || "" });
+}
+
+async function loadCustomSounds() {
+  if (!isTauri) return;
+  try {
+    const list = await invoke<{ id: string; name: string; ext: string }[]>("list_sounds");
+    const entries: { id: string; data: string }[] = [];
+    for (const sound of list) {
+      try {
+        const data = await invoke<string>("read_sound", { id: sound.id });
+        entries.push({ id: `custom:${sound.id}`, data });
+      } catch {
+        /* skip unreadable upload */
+      }
+    }
+    catAudio.setCustomSounds(entries);
+  } catch {
+    /* old build or no uploads */
+  }
 }
 
 function bindPointer() {
@@ -181,6 +201,7 @@ async function boot() {
 
   try {
     applySfx(settings);
+  void loadCustomSounds();
   scene = new SevenPawsPet(stage, sceneSettings(), customCats, (regions) => {
       if (isTauri) void invoke("set_hit_regions", { regions });
     }, win7Mode, true);
@@ -265,7 +286,7 @@ async function boot() {
 
   if (isTauri) {
     await listen<CatInput>("cat-input", (ev) => {
-      if (ev.payload.kind === "keyDown" && !ev.payload.repeat) catAudio.playKey();
+      if (ev.payload.kind === "keyDown" && !ev.payload.repeat) catAudio.playKey(ev.payload.code);
       scene.handleInput(ev.payload);
     });
     if (win7Mode) {

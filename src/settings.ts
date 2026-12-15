@@ -40,7 +40,15 @@ const runAsAdminInput = document.getElementById("runAsAdmin") as HTMLInputElemen
 const privacyInput = document.getElementById("privacyMode") as HTMLInputElement;
 const purrPetInput = document.getElementById("purrPet") as HTMLInputElement;
 const sfxKeyboardInput = document.getElementById("sfxKeyboard") as HTMLSelectElement;
+const outfitHatInput = document.getElementById("outfitHat") as HTMLSelectElement;
+const outfitScarfInput = document.getElementById("outfitScarf") as HTMLSelectElement;
+const outfitBodyInput = document.getElementById("outfitBody") as HTMLSelectElement;
 const sfxVolumeInput = document.getElementById("sfxVolume") as HTMLInputElement;
+const sfxEnterInput = document.getElementById("sfxEnter") as HTMLSelectElement;
+const sfxSpaceInput = document.getElementById("sfxSpace") as HTMLSelectElement;
+const sfxUploadBtn = document.getElementById("sfxUploadBtn") as HTMLButtonElement;
+const sfxUploadInput = document.getElementById("sfxUpload") as HTMLInputElement;
+const sfxCustomList = document.getElementById("sfxCustomList") as HTMLDivElement;
 const sfxVolumeValue = document.getElementById("sfxVolumeValue") as HTMLSpanElement | null;
 const purrSleepInput = document.getElementById("purrSleep") as HTMLInputElement;
 const idleActionsInput = document.getElementById("idleActions") as HTMLInputElement;
@@ -877,6 +885,11 @@ function syncControls() {
   purrPetInput.checked = settings.purrPet;
   purrSleepInput.checked = settings.purrSleep;
   sfxKeyboardInput.value = settings.sfxKeyboard;
+  sfxEnterInput.value = settings.sfxEnter;
+  sfxSpaceInput.value = settings.sfxSpace;
+  outfitHatInput.value = settings.outfitHat;
+  outfitScarfInput.value = settings.outfitScarf;
+  outfitBodyInput.value = settings.outfitBody;
   sfxVolumeInput.value = String(settings.sfxVolume);
   if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(settings.sfxVolume * 100)}%`;
   idleActionsInput.checked = settings.idleActions;
@@ -1167,6 +1180,95 @@ function bindControls() {
   });
   sfxKeyboardInput.addEventListener("change", () => {
     void saveSettings({ sfxKeyboard: sfxKeyboardInput.value });
+  });
+  sfxEnterInput.addEventListener("change", () => {
+    void saveSettings({ sfxEnter: sfxEnterInput.value });
+  });
+  sfxSpaceInput.addEventListener("change", () => {
+    void saveSettings({ sfxSpace: sfxSpaceInput.value });
+  });
+
+  type SoundEntry = { id: string; name: string; ext: string };
+  let customSounds: SoundEntry[] = [];
+  const soundSelects = () => [sfxKeyboardInput, sfxEnterInput, sfxSpaceInput];
+
+  const refreshCustomSounds = async () => {
+    if (!isTauri) return;
+    try {
+      customSounds = await invoke<SoundEntry[]>("list_sounds");
+    } catch {
+      customSounds = [];
+    }
+    for (const select of soundSelects()) {
+      for (const option of [...select.querySelectorAll("option")]) {
+        if (option.value.startsWith("custom:")) option.remove();
+      }
+      for (const sound of customSounds) {
+        const option = document.createElement("option");
+        option.value = `custom:${sound.id}`;
+        option.textContent = sound.name;
+        select.appendChild(option);
+      }
+      select.value = select === sfxKeyboardInput
+        ? settings.sfxKeyboard
+        : select === sfxEnterInput ? settings.sfxEnter : settings.sfxSpace;
+    }
+    sfxCustomList.innerHTML = "";
+    for (const sound of customSounds) {
+      const row = document.createElement("div");
+      row.className = "toggle-row";
+      const name = document.createElement("span");
+      name.textContent = sound.name;
+      const remove = document.createElement("button");
+      remove.className = "btn ghost";
+      remove.type = "button";
+      remove.textContent = "删除";
+      remove.onclick = () => { void deleteCustomSound(sound.id); };
+      row.append(name, remove);
+      sfxCustomList.appendChild(row);
+    }
+  };
+
+  const deleteCustomSound = async (id: string) => {
+    await invoke("delete_sound", { id }).catch(() => undefined);
+    const key = `custom:${id}`;
+    for (const [field, value] of [
+      ["sfxKeyboard", settings.sfxKeyboard],
+      ["sfxEnter", settings.sfxEnter],
+      ["sfxSpace", settings.sfxSpace],
+    ] as const) {
+      if (value === key) void saveSettings({ [field]: "" } as Partial<AppSettings>);
+    }
+    await refreshCustomSounds();
+  };
+
+  sfxUploadBtn?.addEventListener("click", () => sfxUploadInput.click());
+  sfxUploadInput?.addEventListener("change", () => {
+    const file = sfxUploadInput.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || "");
+      const name = file.name.replace(/\.[^.]+$/, "");
+      try {
+        await invoke("save_sound", { name, dataUrl });
+        await refreshCustomSounds();
+      } catch {
+        /* upload rejected */
+      }
+      sfxUploadInput.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+  void refreshCustomSounds();
+  outfitHatInput.addEventListener("change", () => {
+    void saveSettings({ outfitHat: outfitHatInput.value });
+  });
+  outfitScarfInput.addEventListener("change", () => {
+    void saveSettings({ outfitScarf: outfitScarfInput.value });
+  });
+  outfitBodyInput.addEventListener("change", () => {
+    void saveSettings({ outfitBody: outfitBodyInput.value });
   });
   sfxVolumeInput.addEventListener("input", () => {
     if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(Number(sfxVolumeInput.value) * 100)}%`;

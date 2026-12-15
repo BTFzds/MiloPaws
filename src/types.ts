@@ -35,6 +35,13 @@ export interface AppSettings {
   /** Sound used for key presses: click | miao | realgun | wow | gang | niganma | xiannv. */
   sfxKeyboard: string;
   sfxVolume: number;
+  /** Sound for the Enter / Space keys; empty means "use the keyboard sound". */
+  sfxEnter: string;
+  sfxSpace: string;
+  /** Outfit slots: none | santa | newyear for hats; none | red | gold for scarves; none | red | newyear for vests. */
+  outfitHat: string;
+  outfitScarf: string;
+  outfitBody: string;
   autostart: boolean;
   runAsAdmin: boolean;
   privacyMode: boolean;
