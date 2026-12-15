@@ -1,9 +1,12 @@
-type OneShot = "meow" | "gun" | "wow";
+export type KeyboardSound = "click" | "miao" | "realgun" | "wow" | "gang" | "niganma" | "xiannv";
 
-const SOURCES: Record<OneShot, string> = {
-  meow: "/audio/miao.mp3",
-  gun: "/audio/gun.mp3",
+const KEY_SOUND_FILES: Record<Exclude<KeyboardSound, "click">, string> = {
+  miao: "/audio/miao.mp3",
+  realgun: "/audio/gun.mp3",
   wow: "/audio/wow.mp3",
+  gang: "/audio/gang.mp3",
+  niganma: "/audio/niganma.mp3",
+  xiannv: "/audio/xiannv.mp3",
 };
 
 class CatAudio {
@@ -16,23 +19,23 @@ class CatAudio {
   private loading: Promise<void> | null = null;
   private current = 0;
 
-  private sfxGain: GainNode | null = null;
-  private sfxVolume = 0.6;
-  private flags = { typing: true, meow: true, gun: false, wow: true };
-  private shots = new Map<OneShot, AudioBuffer>();
-  private shotLoading = new Set<OneShot>();
-  private lastClickAt = 0;
+  private keyGain: GainNode | null = null;
+  private keySound: KeyboardSound = "click";
+  private volume = 0.6;
+  private sounds = new Map<string, AudioBuffer>();
+  private soundLoading = new Set<string>();
+  private lastKeyAt = 0;
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
     if (!enabled) this.setPurrIntensity(0);
   }
 
-  /** Sound-effect switches, mirrored from the settings panel. */
-  setSfx(options: Partial<{ typing: boolean; meow: boolean; gun: boolean; wow: boolean }>, volume?: number): void {
-    this.flags = { ...this.flags, ...options };
-    if (typeof volume === "number") this.sfxVolume = Math.max(0, Math.min(1, volume));
-    if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
+  /** Which sound plays for a key press (mirrored from the settings panel). */
+  setKeyboard(sound: KeyboardSound, volume?: number): void {
+    this.keySound = sound;
+    if (typeof volume === "number") this.volume = Math.max(0, Math.min(1, volume));
+    if (this.keyGain) this.keyGain.gain.value = this.volume;
   }
 
   private context(): AudioContext | null {
@@ -47,63 +50,61 @@ class CatAudio {
     return this.ctx;
   }
 
-  private ensureSfxGraph(): GainNode | null {
+  private ensureKeyGraph(): GainNode | null {
     const ctx = this.context();
     if (!ctx) return null;
-    if (!this.sfxGain) {
-      this.sfxGain = ctx.createGain();
-      this.sfxGain.gain.value = this.sfxVolume;
-      this.sfxGain.connect(ctx.destination);
+    if (!this.keyGain) {
+      this.keyGain = ctx.createGain();
+      this.keyGain.gain.value = this.volume;
+      this.keyGain.connect(ctx.destination);
     }
-    return this.sfxGain;
+    return this.keyGain;
   }
 
-  private loadShot(kind: OneShot): void {
-    if (this.shots.has(kind) || this.shotLoading.has(kind)) return;
+  private loadSound(url: string): void {
+    if (this.sounds.has(url) || this.soundLoading.has(url)) return;
     const ctx = this.ctx;
     if (!ctx) return;
-    this.shotLoading.add(kind);
-    fetch(SOURCES[kind])
+    this.soundLoading.add(url);
+    fetch(url)
       .then((response) => {
-        if (!response.ok) throw new Error(`${kind} is unavailable`);
+        if (!response.ok) throw new Error(`${url} is unavailable`);
         return response.arrayBuffer();
       })
       .then((data) => ctx.decodeAudioData(data))
-      .then((decoded) => this.shots.set(kind, decoded))
+      .then((decoded) => this.sounds.set(url, decoded))
       .catch(() => undefined)
-      .finally(() => this.shotLoading.delete(kind));
+      .finally(() => this.soundLoading.delete(url));
   }
 
-  /** Play one of the sound files bundled in public/audio. */
-  play(kind: OneShot): void {
-    const enabled =
-      (kind === "meow" && this.flags.meow) ||
-      (kind === "gun" && this.flags.gun) ||
-      (kind === "wow" && this.flags.wow);
-    if (!enabled) return;
-    const out = this.ensureSfxGraph();
-    if (!out || !this.ctx) return;
-
-    if (!this.shots.has(kind)) {
-      this.loadShot(kind);
-      return;
+  private playSample(url: string): boolean {
+    const out = this.ensureKeyGraph();
+    if (!out || !this.ctx) return true; // no audio context: don't fall through and double-play
+    if (!this.sounds.has(url)) {
+      this.loadSound(url);
+      return true;
     }
-    const buffer = this.shots.get(kind);
-    if (!buffer) return;
+    const buffer = this.sounds.get(url);
+    if (!buffer) return true;
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(out);
     source.start();
+    return true;
   }
 
-  /** A short synthesized key click, so typing reads as keystrokes without an asset. */
-  playTyping(): void {
-    if (!this.flags.typing) return;
+  /** The sound for one key press: a bundled sample, or a synthesized click. */
+  playKey(): void {
     const now = performance.now();
-    if (now - this.lastClickAt < 55) return;
-    this.lastClickAt = now;
+    if (now - this.lastKeyAt < 45) return;
+    this.lastKeyAt = now;
 
-    const out = this.ensureSfxGraph();
+    if (this.keySound !== "click") {
+      this.playSample(KEY_SOUND_FILES[this.keySound]);
+      return;
+    }
+
+    const out = this.ensureKeyGraph();
     const ctx = this.ctx;
     if (!out || !ctx) return;
 

@@ -32,11 +32,8 @@ export interface AppSettings {
   clickThroughLocked: boolean;
   purrPet: boolean;
   purrSleep: boolean;
-  /** Sound effects: keyboard clicks, meow, gunshot, "wow". */
-  sfxTyping: boolean;
-  sfxMeow: boolean;
-  sfxGun: boolean;
-  sfxWow: boolean;
+  /** Sound used for key presses: click | miao | realgun | wow | gang | niganma | xiannv. */
+  sfxKeyboard: string;
   sfxVolume: number;
   autostart: boolean;
   runAsAdmin: boolean;

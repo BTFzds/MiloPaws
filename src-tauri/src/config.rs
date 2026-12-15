@@ -33,14 +33,8 @@ pub struct AppSettings {
     pub click_through_locked: bool,
     pub purr_pet: bool,
     pub purr_sleep: bool,
-    #[serde(default = "yes")]
-    pub sfx_typing: bool,
-    #[serde(default = "yes")]
-    pub sfx_meow: bool,
-    #[serde(default)]
-    pub sfx_gun: bool,
-    #[serde(default = "yes")]
-    pub sfx_wow: bool,
+    #[serde(default = "sfx_keyboard_default")]
+    pub sfx_keyboard: String,
     #[serde(default = "sfx_volume_default")]
     pub sfx_volume: f32,
     pub autostart: bool,
@@ -77,10 +71,7 @@ impl Default for AppSettings {
             click_through_locked: false,
             purr_pet: true,
             purr_sleep: false,
-            sfx_typing: true,
-            sfx_meow: true,
-            sfx_gun: false,
-            sfx_wow: true,
+            sfx_keyboard: sfx_keyboard_default(),
             sfx_volume: sfx_volume_default(),
             autostart: false,
             run_as_admin: false,
@@ -105,12 +96,12 @@ impl Default for AppSettings {
     }
 }
 
-fn yes() -> bool {
-    true
-}
-
 fn sfx_volume_default() -> f32 {
     0.6
+}
+
+fn sfx_keyboard_default() -> String {
+    "click".to_string()
 }
 
 fn is_slug(value: &str) -> bool {
@@ -130,6 +121,12 @@ impl AppSettings {
         self.scale = self.scale.clamp(MIN_SCALE, MAX_SCALE);
         self.opacity = self.opacity.clamp(0.1, 1.0);
         self.sfx_volume = self.sfx_volume.clamp(0.0, 1.0);
+        if !matches!(
+            self.sfx_keyboard.as_str(),
+            "click" | "miao" | "realgun" | "wow" | "gang" | "niganma" | "xiannv"
+        ) {
+            self.sfx_keyboard = sfx_keyboard_default();
+        }
         self.sleep_minutes = self.sleep_minutes.min(120);
         self.reminder_interval_minutes = self.reminder_interval_minutes.clamp(1, 1440);
         self.reminder_text = self.reminder_text.chars().take(120).collect();

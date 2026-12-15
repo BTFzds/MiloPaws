@@ -52,10 +52,7 @@ function applyStreamBackdrop() {
 }
 
 function applySfx(next: AppSettings) {
-  catAudio.setSfx(
-    { typing: next.sfxTyping, meow: next.sfxMeow, gun: next.sfxGun, wow: next.sfxWow },
-    next.sfxVolume,
-  );
+  catAudio.setKeyboard((next.sfxKeyboard || "click") as Parameters<typeof catAudio.setKeyboard>[0], next.sfxVolume);
 }
 
 function bindPointer() {
@@ -65,10 +62,7 @@ function bindPointer() {
 
   canvas.addEventListener("pointerdown", async (e) => {
     if (e.button !== 0) return;
-    if (scene.pickHead(e.clientX, e.clientY)) {
-      catAudio.play("meow");
-      return;
-    }
+    if (scene.pickHead(e.clientX, e.clientY)) return;
 
     if (!isTauri) return;
     if (win7Mode) {
@@ -82,12 +76,7 @@ function bindPointer() {
       // The window position watcher persists the final position.
     } finally {
       await invoke("set_dragging", { dragging: false });
-      catAudio.play("wow");
     }
-  });
-
-  canvas.addEventListener("dblclick", () => {
-    catAudio.play("gun");
   });
 
   canvas.addEventListener("pointermove", (e) => {
@@ -268,7 +257,7 @@ async function boot() {
 
   if (isTauri) {
     await listen<CatInput>("cat-input", (ev) => {
-      if (ev.payload.kind === "keyDown" && !ev.payload.repeat) catAudio.playTyping();
+      if (ev.payload.kind === "keyDown" && !ev.payload.repeat) catAudio.playKey();
       scene.handleInput(ev.payload);
     });
     if (win7Mode) {

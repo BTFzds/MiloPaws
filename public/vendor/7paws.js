@@ -20,11 +20,11 @@ const camera = new THREE.PerspectiveCamera(29, 1, 0.1, 100);
 const CAM = V(0, 5.0, 10.2), LOOK = V(0, 1.35, 0.45);
 const VIEW = new URLSearchParams(location.search);
 const flat = color => new THREE.MeshBasicMaterial({ color });
-const back = color => new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+const back = (color, soft) => { const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide }); if (soft) { m.transparent = true; m.opacity = soft; m.depthWrite = false; } return m; };
 
 /* ---------- materials that a coat preset recolours ---------- */
 const onFace = (color, k) => new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: -4 * k, polygonOffsetUnits: -4 * k });
-const M = { lid: onFace('#101010', 3), blush: flat('#f08f9c'), shut: onFace('#8b8f86', 1), fur: flat('#101010'), patch: flat('#101010'), line: back('#8b8f86'), eye: onFace('#b9d36b', 1), eye2: onFace('#b9d36b', 1), pupil: onFace('#0b0b0b', 2), whisker: flat('#f4f4ee'), whiskerOut: flat('#101010'), stripe: onFace('#101010', 1), inner: flat('#101010') };   // [7paws] eye2 = second iris for heterochromia
+const M = { lid: onFace('#101010', 3), blush: flat('#f08f9c'), shut: onFace('#8b8f86', 1), fur: flat('#101010'), patch: flat('#101010'), line: back('#8b8f86', 0.72), eye: onFace('#b9d36b', 1), eye2: onFace('#b9d36b', 1), pupil: onFace('#0b0b0b', 2), whisker: flat('#f4f4ee'), whiskerOut: flat('#101010'), stripe: onFace('#101010', 1), inner: flat('#101010') };   // [7paws] eye2 = second iris for heterochromia
 M.leg = new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true });
 const LEG_COAT = { base: new THREE.Color('#101010'), tip: new THREE.Color('#101010'), tmp: new THREE.Color(), fade: [0.38, 0.62] };
 
@@ -389,10 +389,10 @@ function paintCoat(c) {
         g.closePath(); g.fill();
       }
     };
-    if ('filter' in b) b.filter = 'blur(1.2px)';
+    if ('filter' in b) b.filter = 'blur(1.6px)';
     bib(0.250, 0.94, 0.36 - bd * 0.06, 0.048 * bw, 0.098 * bw, 0.078 * bw, belly);
     if ('filter' in b) b.filter = 'none';
-    if ('filter' in h) h.filter = 'blur(1.2px)';
+    if ('filter' in h) h.filter = 'blur(1.6px)';
     // muzzle: cheeks + chin, slightly raised, with a small wobble
     lump(h, 0.250 - 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, 0.05, 0.06, 0.9);
     lump(h, 0.250 + 0.042 * fw, 0.236 + fy, 0.128 * fw, 0.104 * fh, chin, -0.05, 0.06, 2.4);
