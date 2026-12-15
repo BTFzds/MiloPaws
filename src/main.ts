@@ -6,6 +6,7 @@ import { SevenPawsPet } from "./pet/sevenPaws.ts";
 import { COATS } from "./pet/coats";
 import { ReminderController } from "./reminder.ts";
 import { defaultSettings } from "./defaults";
+import { catAudio } from "./audio";
 import { CAPTURE_BACKGROUNDS } from "./captureBackgrounds";
 import { applyStaticI18n, resolveLanguage, setLanguage } from "./i18n";
 import type { AppSettings, CatInput, CustomCat } from "./types";
@@ -50,6 +51,13 @@ function applyStreamBackdrop() {
   document.body.classList.toggle("stream-green-screen", settings.streamGreenScreen);
 }
 
+function applySfx(next: AppSettings) {
+  catAudio.setSfx(
+    { typing: next.sfxTyping, meow: next.sfxMeow, gun: next.sfxGun, wow: next.sfxWow },
+    next.sfxVolume,
+  );
+}
+
 function bindPointer() {
   const canvas = stage.querySelector("canvas");
   if (!canvas) return;
@@ -57,7 +65,10 @@ function bindPointer() {
 
   canvas.addEventListener("pointerdown", async (e) => {
     if (e.button !== 0) return;
-    if (scene.pickHead(e.clientX, e.clientY)) return;
+    if (scene.pickHead(e.clientX, e.clientY)) {
+      catAudio.play("meow");
+      return;
+    }
 
     if (!isTauri) return;
     if (win7Mode) {
@@ -71,7 +82,12 @@ function bindPointer() {
       // The window position watcher persists the final position.
     } finally {
       await invoke("set_dragging", { dragging: false });
+      catAudio.play("wow");
     }
+  });
+
+  canvas.addEventListener("dblclick", () => {
+    catAudio.play("gun");
   });
 
   canvas.addEventListener("pointermove", (e) => {
@@ -167,7 +183,8 @@ async function boot() {
   applyStreamBackdrop();
 
   try {
-    scene = new SevenPawsPet(stage, sceneSettings(), customCats, (regions) => {
+    applySfx(settings);
+  scene = new SevenPawsPet(stage, sceneSettings(), customCats, (regions) => {
       if (isTauri) void invoke("set_hit_regions", { regions });
     }, win7Mode, true);
   } catch (error) {
@@ -250,7 +267,10 @@ async function boot() {
   });
 
   if (isTauri) {
-    await listen<CatInput>("cat-input", (ev) => scene.handleInput(ev.payload));
+    await listen<CatInput>("cat-input", (ev) => {
+      if (ev.payload.kind === "keyDown" && !ev.payload.repeat) catAudio.playTyping();
+      scene.handleInput(ev.payload);
+    });
     if (win7Mode) {
       await listen<{ kind: "move" | "down" | "up"; x: number; y: number; button: number }>("win7-pointer", (ev) => {
         const canvas = stage.querySelector("canvas");
@@ -274,6 +294,7 @@ async function boot() {
       applyLanguageSetting(settings.language);
       applyStreamBackdrop();
       scene.applySettings(sceneSettings(), customCats);
+      applySfx(settings);
       syncReminder();
     });
     await listen<CustomCat[]>("cat-cats", (ev) => {

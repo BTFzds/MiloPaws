@@ -39,6 +39,11 @@ const autostartInput = document.getElementById("autostart") as HTMLInputElement;
 const runAsAdminInput = document.getElementById("runAsAdmin") as HTMLInputElement;
 const privacyInput = document.getElementById("privacyMode") as HTMLInputElement;
 const purrPetInput = document.getElementById("purrPet") as HTMLInputElement;
+const sfxTypingInput = document.getElementById("sfxTyping") as HTMLInputElement;
+const sfxMeowInput = document.getElementById("sfxMeow") as HTMLInputElement;
+const sfxGunInput = document.getElementById("sfxGun") as HTMLInputElement;
+const sfxWowInput = document.getElementById("sfxWow") as HTMLInputElement;
+const sfxVolumeInput = document.getElementById("sfxVolume") as HTMLInputElement;
 const purrSleepInput = document.getElementById("purrSleep") as HTMLInputElement;
 const idleActionsInput = document.getElementById("idleActions") as HTMLInputElement;
 const labelsInput = document.getElementById("showKeyLabels") as HTMLInputElement;
@@ -873,6 +878,11 @@ function syncControls() {
   privacyInput.checked = settings.privacyMode;
   purrPetInput.checked = settings.purrPet;
   purrSleepInput.checked = settings.purrSleep;
+  sfxTypingInput.checked = settings.sfxTyping;
+  sfxMeowInput.checked = settings.sfxMeow;
+  sfxGunInput.checked = settings.sfxGun;
+  sfxWowInput.checked = settings.sfxWow;
+  sfxVolumeInput.value = String(settings.sfxVolume);
   idleActionsInput.checked = settings.idleActions;
   labelsInput.checked = settings.showKeyLabels;
   reminderEnabledInput.checked = settings.reminderEnabled;
@@ -1158,6 +1168,21 @@ function bindControls() {
   });
   purrPetInput.addEventListener("change", () => {
     void saveSettings({ purrPet: purrPetInput.checked });
+  });
+  sfxTypingInput.addEventListener("change", () => {
+    void saveSettings({ sfxTyping: sfxTypingInput.checked });
+  });
+  sfxMeowInput.addEventListener("change", () => {
+    void saveSettings({ sfxMeow: sfxMeowInput.checked });
+  });
+  sfxGunInput.addEventListener("change", () => {
+    void saveSettings({ sfxGun: sfxGunInput.checked });
+  });
+  sfxWowInput.addEventListener("change", () => {
+    void saveSettings({ sfxWow: sfxWowInput.checked });
+  });
+  sfxVolumeInput.addEventListener("change", () => {
+    void saveSettings({ sfxVolume: Number(sfxVolumeInput.value) });
   });
   purrSleepInput.addEventListener("change", () => {
     void saveSettings({ purrSleep: purrSleepInput.checked });

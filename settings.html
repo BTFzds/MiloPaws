@@ -36,6 +36,33 @@
         <button id="coatDesign" class="btn ghost" type="button" data-i18n="menu.coatDesign">自定义花色…</button>
         </div>
 
+        <div class="menu-section" id="sfxSection">
+          <div class="menu-label">
+            <span data-i18n="menu.sfx">音效</span>
+            <span class="menu-hint" data-i18n="menu.sfxHint">按键 / 互动音效</span>
+          </div>
+          <label class="toggle-row" for="sfxTyping">
+            <span data-i18n="menu.sfxTyping">键盘敲击声</span>
+            <input id="sfxTyping" type="checkbox" />
+          </label>
+          <label class="toggle-row" for="sfxMeow">
+            <span data-i18n="menu.sfxMeow">猫叫声</span>
+            <input id="sfxMeow" type="checkbox" />
+          </label>
+          <label class="toggle-row" for="sfxGun">
+            <span data-i18n="menu.sfxGun">开枪声</span>
+            <input id="sfxGun" type="checkbox" />
+          </label>
+          <label class="toggle-row" for="sfxWow">
+            <span data-i18n="menu.sfxWow">wow</span>
+            <input id="sfxWow" type="checkbox" />
+          </label>
+          <label class="toggle-row" for="sfxVolume">
+            <span data-i18n="menu.sfxVolume">音量</span>
+            <input id="sfxVolume" type="range" min="0" max="1" step="0.05" />
+          </label>
+        </div>
+
         <div id="customCoat" class="menu-section custom-coat" hidden>
           <div class="menu-label">
             <span data-i18n="menu.myCats">我的猫</span>

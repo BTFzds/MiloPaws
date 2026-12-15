@@ -525,7 +525,8 @@ for (const side of ['L', 'R']) {
   paws[side] = { side, rim, core, foot, root, pos: REST[side].clone(), to: REST[side].clone(), from: V(0, 0, 0), tapAt: -1e9, landed: true, landedAt: -1e9, pending: null, held: 0, mode: 'rest' };
 }
 const tmpC = V(0, 0, 0), curve = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(0, 0, 0), V(0, 0, 0));
-const legRadius = t => LEG_R * mix(1.6, 0.8, smooth(0, 0.8, t)), rimRadius = t => legRadius(t) + RIM_W * smooth(0.3, 0.6, t); let RIM_W = 0.03;
+const legRadius = t => LEG_R * mix(1.6, 0.8, smooth(0, 0.8, t)), // [milo] the outline shrinks away at the shoulder so it never draws a seam across the chest
+rimRadius = t => legRadius(t) * mix(0.86, 1, smooth(0.16, 0.5, t)) + RIM_W * smooth(0.4, 0.75, t); let RIM_W = 0.03;
 function drawLimb(p, shoulder) {
   // A leg hangs straight when the paw is on the desk below it, and bends at the elbow as the paw lifts or reaches.
   const s = p.side === 'L' ? -1 : 1, tip = tmpC.copy(p.pos); p.foot.position.copy(p.pos); tip.y += 0.05 * FOOT; tip.z -= 0.1 * FOOT;
