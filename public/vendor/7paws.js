@@ -491,20 +491,64 @@ addOutfit('hat:santa', hatRed); addOutfit('hat:newyear', hatNewYear);
 
 // scarf: a ring round the neck with a hanging end, parented to the torso
 const scarfRed = new THREE.Group();
-{ const ring = add(scarfRed, new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.13, 12, 28), cloth('#b3302a')), 0, 2.02, 0.08);
+{ const ring = add(scarfRed, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.115, 12, 28), cloth('#b3302a')), 0, 1.68, 0.14);
   ring.rotation.x = Math.PI / 2;
-  const end = add(scarfRed, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.1), cloth('#b3302a')), 0.22, 1.7, 0.5);
+  const end = add(scarfRed, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.09), cloth('#b3302a')), 0.16, 1.34, 0.56);
   end.rotation.x = -0.18; }
 const scarfGold = new THREE.Group();
-{ const ring = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.13, 12, 28), cloth('#a8261d')), 0, 2.02, 0.08);
+{ const ring = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.115, 12, 28), cloth('#a8261d')), 0, 1.68, 0.14);
   ring.rotation.x = Math.PI / 2;
-  const trim = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 8, 28), cloth('#d9b24c')), 0, 2.14, 0.08);
+  const trim = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.042, 8, 28), cloth('#d9b24c')), 0, 1.79, 0.14);
   trim.rotation.x = Math.PI / 2;
-  const end = add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.1), cloth('#a8261d')), 0.22, 1.7, 0.5);
+  const end = add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.09), cloth('#a8261d')), 0.16, 1.34, 0.56);
   end.rotation.x = -0.18;
-  add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.11), cloth('#d9b24c')), 0.24, 1.37, 0.56); }
+  add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.1), cloth('#d9b24c')), 0.17, 1.07, 0.6); }
 torso.add(scarfRed, scarfGold);
 addOutfit('scarf:red', scarfRed); addOutfit('scarf:gold', scarfGold);
+
+// bunny ears: a headband with two long ears
+const hatBunny = new THREE.Group();
+{ add(hatBunny, new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.06, 10, 28), cloth('#f4f0e8')), 0, 0.42, 0).rotation.x = Math.PI / 2;
+  for (const side of [-1, 1]) {
+    const ear = add(hatBunny, new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), cloth('#f4f0e8')), side * 0.2, 0.86, -0.02);
+    ear.scale.set(0.14, 0.44, 0.1); ear.rotation.z = -side * 0.22;
+    const inner = add(hatBunny, new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cloth('#f2b7c0')), side * 0.2, 0.84, 0.06);
+    inner.scale.set(0.07, 0.3, 0.05); inner.rotation.z = -side * 0.22;
+  }
+  hatBunny.position.set(0, 0.46, 0.02); }
+hatBunny.children[0].rotation.x = Math.PI / 2;
+head.add(hatBunny); addOutfit('hat:bunny', hatBunny);
+
+// little crown: gold band with five points
+const hatCrown = new THREE.Group();
+{ const band = add(hatCrown, new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.22, 24, 1, true), cloth('#e0b64a')), 0, 0.1, 0);
+  band.material.side = THREE.DoubleSide;
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * Math.PI * 2 + 0.3;
+    add(hatCrown, new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 10), cloth('#e0b64a')), Math.sin(a) * 0.41, 0.31, Math.cos(a) * 0.41);
+  }
+  hatCrown.position.set(0, 0.5, 0.0); }
+head.add(hatCrown); addOutfit('hat:crown', hatCrown);
+
+// green scarf (Christmas) — same shape as the red one
+const scarfGreen = new THREE.Group();
+{ const ring = add(scarfGreen, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.115, 12, 28), cloth('#2f7d4f')), 0, 1.68, 0.14);
+  ring.rotation.x = Math.PI / 2;
+  const end = add(scarfGreen, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.09), cloth('#2f7d4f')), 0.16, 1.34, 0.56);
+  end.rotation.x = -0.18;
+  add(scarfGreen, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.1), cloth('#f4f0e8')), 0.17, 1.07, 0.6); }
+torso.add(scarfGreen); addOutfit('scarf:green', scarfGreen);
+
+// striped sweater: cream vest plus red bands
+const vestStripeBase = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#f4f0e8'));
+const vestStripeBands = [0.78, 1.08, 1.38, 1.68].map(y => {
+  const band = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#c0392b'));
+  band.userData.y = y;
+  return band;
+});
+torso.add(vestStripeBase, ...vestStripeBands);
+addOutfit('body:stripe', vestStripeBase);
+vestStripeBands.forEach((band, i) => addOutfit(`body:stripe${i}`, band));
 
 // vest: same parametric torso shell, a little larger, covering the belly to the shoulders
 const makeVestGeometry = (y0, y1, grow) => new THREE.ParametricGeometry((u, v, out) => {
@@ -524,9 +568,13 @@ function rebuildVests() {
   if (key === vestKey) return;
   vestKey = key;
   for (const mesh of [vestRed, vestNewYear, vestTrim]) { mesh.geometry.dispose(); }
-  vestRed.geometry = makeVestGeometry(0.62, 1.9, 1.12);
-  vestNewYear.geometry = makeVestGeometry(0.62, 1.9, 1.12);
+  vestRed.geometry = makeVestGeometry(0.62, 1.55, 1.12);
+  vestNewYear.geometry = makeVestGeometry(0.62, 1.55, 1.12);
   vestTrim.geometry = makeVestGeometry(0.6, 0.72, 1.14);
+  vestStripeBase.geometry = makeVestGeometry(0.62, 1.55, 1.12);
+  vestStripeBands.forEach((band) => {
+    band.geometry = makeVestGeometry(band.userData.y, band.userData.y + 0.16, 1.135);
+  });
 }
 function applyOutfit(o) {
   if (o && typeof o === 'object') Object.assign(OUTFIT, o);
@@ -539,6 +587,14 @@ function applyOutfit(o) {
     'body:red': OUTFIT.body === 'red',
     'body:newyear': OUTFIT.body === 'newyear',
     'body:newyear-trim': OUTFIT.body === 'newyear',
+    'hat:bunny': OUTFIT.hat === 'bunny',
+    'hat:crown': OUTFIT.hat === 'crown',
+    'scarf:green': OUTFIT.scarf === 'green',
+    'body:stripe': OUTFIT.body === 'stripe',
+    'body:stripe0': OUTFIT.body === 'stripe',
+    'body:stripe1': OUTFIT.body === 'stripe',
+    'body:stripe2': OUTFIT.body === 'stripe',
+    'body:stripe3': OUTFIT.body === 'stripe',
   };
   for (const { name, mesh } of outfitMeshes) mesh.visible = !!on[name];
   // the chest fluff pokes through a vest, so tuck it away while one is worn

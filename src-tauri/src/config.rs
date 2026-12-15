@@ -146,13 +146,13 @@ impl AppSettings {
         ) {
             self.sfx_keyboard = sfx_keyboard_default();
         }
-        if !matches!(self.outfit_hat.as_str(), "none" | "santa" | "newyear") {
+        if !matches!(self.outfit_hat.as_str(), "none" | "santa" | "newyear" | "bunny" | "crown") {
             self.outfit_hat = none_text();
         }
-        if !matches!(self.outfit_scarf.as_str(), "none" | "red" | "gold") {
+        if !matches!(self.outfit_scarf.as_str(), "none" | "red" | "gold" | "green") {
             self.outfit_scarf = none_text();
         }
-        if !matches!(self.outfit_body.as_str(), "none" | "red" | "newyear") {
+        if !matches!(self.outfit_body.as_str(), "none" | "red" | "newyear" | "stripe") {
             self.outfit_body = none_text();
         }
         self.sleep_minutes = self.sleep_minutes.min(120);
