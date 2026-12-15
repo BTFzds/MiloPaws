@@ -22,14 +22,27 @@
 
 | 系统 | 文件 |
 | --- | --- |
-| Windows x64 | `MiloPaws-0.6.0-windows-x64-setup.exe`（安装版）/ `...-x64-portable.zip`（免安装） |
-| Windows ARM64 | `MiloPaws-0.6.0-windows-arm64-setup.exe` / `...-arm64-portable.zip` |
-| macOS Apple Silicon | `MiloPaws-0.6.0-macos-arm64.dmg` |
-| macOS Intel | `MiloPaws-0.6.0-macos-x64.dmg` |
+| Windows x64 | `7paws_0.6.0_x64-setup.exe`（安装版）/ `7paws_0.6.0_x64-portable.zip`（免安装） |
+| Windows ARM64 | `7paws_0.6.0_arm64-setup.exe` / `7paws_0.6.0_arm64-portable.zip` |
+| Windows 7 | `7paws_0.6.0-win7-x64-portable.zip`（免安装） |
+| macOS Apple Silicon | `7paws_0.6.0_aarch64.dmg` |
+| macOS Intel | `7paws_0.6.0_x64.dmg` |
+
+校验：`SHA256SUMS.txt`。
 
 - **Windows**：双击 setup.exe 装完即用；猫在屏幕右下角，右键小猫或托盘图标打开菜单
 - **macOS**：把 dmg 里的 `7paws.app` 拖进 `/Applications`。包没做公证，首次打开若被拦，右键 → 打开，或 `xattr -dr com.apple.quarantine /Applications/7paws.app`
 - **自定义花色**：设置 → 外观 → 花色配色 → `自定义花色…`（滑杆调形状 + 贴图手绘，默认左右对称）
+- **音效**：设置 → 音效 → 键盘音效，7 选 1；音量滑杆在下面。点猫头 / 双击 / 拖拽都会猫叫
+
+### 一句话装好（把这段丢给你的 AI 助手）
+
+```
+帮我部署 GitHub 上的 BTFzds/MiloPaws 桌宠，并在桌面创建快捷方式。
+```
+
+助手会去读 README 的安装说明：Windows 用 Releases 里的 setup.exe（或 portable zip），
+macOS 按芯片选 arm64 / x64 的 dmg 拖进 /Applications，最后在桌面放一个 Milo 快捷方式。
 
 ## 从源码构建
 
