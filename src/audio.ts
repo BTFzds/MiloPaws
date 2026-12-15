@@ -93,6 +93,11 @@ class CatAudio {
     return true;
   }
 
+  /** The cat's own meow — played on petting, double click and dragging. */
+  playMeow(): void {
+    this.playSample(KEY_SOUND_FILES.miao);
+  }
+
   /** The sound for one key press: a bundled sample, or a synthesized click. */
   playKey(): void {
     const now = performance.now();

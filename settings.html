@@ -51,10 +51,11 @@
             <option value="niganma" data-i18n="menu.sfxSoundNiganma">你干嘛</option>
             <option value="xiannv" data-i18n="menu.sfxSoundXiannv">仙女下凡</option>
           </select>
-          <label class="toggle-row" for="sfxVolume" style="margin-top:6px">
+          <div class="menu-label" style="margin-top:8px">
             <span data-i18n="menu.sfxVolume">音量</span>
-            <input id="sfxVolume" type="range" min="0" max="1" step="0.05" />
-          </label>
+            <span id="sfxVolumeValue" class="menu-value">60%</span>
+          </div>
+          <input id="sfxVolume" class="slider" type="range" min="0" max="1" step="0.05" />
         </div>
 
         <div id="customCoat" class="menu-section custom-coat" hidden>

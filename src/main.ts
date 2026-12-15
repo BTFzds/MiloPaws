@@ -62,7 +62,10 @@ function bindPointer() {
 
   canvas.addEventListener("pointerdown", async (e) => {
     if (e.button !== 0) return;
-    if (scene.pickHead(e.clientX, e.clientY)) return;
+    if (scene.pickHead(e.clientX, e.clientY)) {
+      catAudio.playMeow();
+      return;
+    }
 
     if (!isTauri) return;
     if (win7Mode) {
@@ -71,12 +74,17 @@ function bindPointer() {
     }
     try {
       await invoke("set_dragging", { dragging: true });
+      catAudio.playMeow();
       await getCurrentWindow().startDragging();
     } catch {
       // The window position watcher persists the final position.
     } finally {
       await invoke("set_dragging", { dragging: false });
     }
+  });
+
+  canvas.addEventListener("dblclick", () => {
+    catAudio.playMeow();
   });
 
   canvas.addEventListener("pointermove", (e) => {

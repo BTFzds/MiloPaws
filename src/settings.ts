@@ -41,6 +41,7 @@ const privacyInput = document.getElementById("privacyMode") as HTMLInputElement;
 const purrPetInput = document.getElementById("purrPet") as HTMLInputElement;
 const sfxKeyboardInput = document.getElementById("sfxKeyboard") as HTMLSelectElement;
 const sfxVolumeInput = document.getElementById("sfxVolume") as HTMLInputElement;
+const sfxVolumeValue = document.getElementById("sfxVolumeValue") as HTMLSpanElement | null;
 const purrSleepInput = document.getElementById("purrSleep") as HTMLInputElement;
 const idleActionsInput = document.getElementById("idleActions") as HTMLInputElement;
 const labelsInput = document.getElementById("showKeyLabels") as HTMLInputElement;
@@ -877,6 +878,7 @@ function syncControls() {
   purrSleepInput.checked = settings.purrSleep;
   sfxKeyboardInput.value = settings.sfxKeyboard;
   sfxVolumeInput.value = String(settings.sfxVolume);
+  if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(settings.sfxVolume * 100)}%`;
   idleActionsInput.checked = settings.idleActions;
   labelsInput.checked = settings.showKeyLabels;
   reminderEnabledInput.checked = settings.reminderEnabled;
@@ -1165,6 +1167,9 @@ function bindControls() {
   });
   sfxKeyboardInput.addEventListener("change", () => {
     void saveSettings({ sfxKeyboard: sfxKeyboardInput.value });
+  });
+  sfxVolumeInput.addEventListener("input", () => {
+    if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(Number(sfxVolumeInput.value) * 100)}%`;
   });
   sfxVolumeInput.addEventListener("change", () => {
     void saveSettings({ sfxVolume: Number(sfxVolumeInput.value) });

@@ -467,6 +467,8 @@ fn update_settings(
     s.click_through_locked = patch.click_through_locked;
     s.purr_pet = patch.purr_pet;
     s.purr_sleep = patch.purr_sleep;
+    s.sfx_keyboard = patch.sfx_keyboard;
+    s.sfx_volume = patch.sfx_volume;
     s.autostart = patch.autostart;
     s.privacy_mode = patch.privacy_mode;
     s.left_mouse = patch.left_mouse;
