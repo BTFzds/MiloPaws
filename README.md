@@ -22,11 +22,11 @@
 
 | 系统 | 文件 |
 | --- | --- |
-| Windows x64 | `7paws_0.6.0_x64-setup.exe`（安装版）/ `7paws_0.6.0_x64-portable.zip`（免安装） |
-| Windows ARM64 | `7paws_0.6.0_arm64-setup.exe` / `7paws_0.6.0_arm64-portable.zip` |
+| Windows x64 | `7paws_0.6.1_x64-setup.exe`（安装版）/ `7paws_0.6.1_x64-portable.zip`（免安装） |
+| Windows ARM64 | `7paws_0.6.1_arm64-setup.exe` / `7paws_0.6.1_arm64-portable.zip` |
 | Windows 7 | `7paws_0.6.0-win7-x64-portable.zip`（免安装） |
-| macOS Apple Silicon | `7paws_0.6.0_aarch64.dmg` |
-| macOS Intel | `7paws_0.6.0_x64.dmg` |
+| macOS Apple Silicon | `7paws_0.6.1_aarch64.dmg` |
+| macOS Intel | `7paws_0.6.1_x64.dmg` |
 
 校验：`SHA256SUMS.txt`。
 
