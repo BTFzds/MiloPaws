@@ -919,5 +919,15 @@ body.settings-body .menu-head {
   color: inherit;
 }
 
-.outfit-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.outfit-presets .btn { flex: 1 1 0; min-width: 64px; padding: 4px 6px; }
+.outfit-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.outfit-presets .btn { padding: 6px 2px; }
+.outfit-presets .btn[aria-pressed="true"] {
+  color: var(--ink);
+  background: #ffe4ab;
+  border-color: #ca8c42;
+}

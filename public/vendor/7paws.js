@@ -324,11 +324,29 @@ const backZ = spline([[0, -1.14], [0.07, -1.19], [0.3, -1.32], [0.6, -1.38], [0.
 const halfD = y => (frontZ(y) - backZ(y)) / 2, midZ = y => (frontZ(y) + backZ(y)) / 2;
 const upper = new THREE.Group(); cat.add(upper);            // chest and head lean; the feet and tail stay put
 const torso = new THREE.Group(); upper.add(torso);
-let NECK_W = 1, SHOULDER_W = 1, builtNeck = -1;
+let NECK_W = 1, SHOULDER_W = 1, builtNeck = null, fittedNeck = false;
 const bodyMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x101010, side: THREE.DoubleSide })); torso.add(bodyMesh); M.body = bodyMesh.material;
+// Body and clothes use the same elliptical cross-section at every height.
+function torsoPoint(a, y, out, padding = 0) {
+  const close = Math.sqrt(1 - (1 - Math.min(1, y / 0.12)) ** 2);
+  const neck = 1 + (NECK_W - 1) * smooth(1.15, 1.95, y);
+  const shoulder = 1 + (SHOULDER_W - 1) * smooth(0.55, 1.4, y) * (1 - smooth(1.6, 2.25, y));
+  const f = neck * shoulder * (1 + 0.34 * smooth(1.72, 2.2, y));
+  const g = 1 + (neck * shoulder - 1) * 0.3;
+  const top = 1 - 0.8 * smooth(2.17, 2.46, y);
+  // Compress the fur under the collar. The garment and skin share this profile.
+  const fit = fittedNeck ? smooth(1.24, 1.84, y) * (1 - smooth(1.95, 2.3, y)) : 0;
+  out.set(Math.cos(a) * (halfW(y) * f * close * top * (1 - .19 * fit) + padding), y,
+    midZ(y) + 0.1 * (1 - top) + Math.sin(a) * (halfD(y) * g * close * top * (1 - .085 * fit) + padding));
+}
 function buildBody() {
-  if (builtNeck === NECK_W + SHOULDER_W * 100) return; builtNeck = NECK_W + SHOULDER_W * 100; bodyMesh.geometry.dispose();
-  bodyMesh.geometry = new THREE.ParametricGeometry((u, v, out) => { const y = v * BODY_H, a = u * Math.PI * 2, close = Math.sqrt(1 - (1 - Math.min(1, y / 0.12)) ** 2), f = (1 + (NECK_W - 1) * smooth(1.15, 1.95, y)) * (1 + (SHOULDER_W - 1) * smooth(0.55, 1.4, y) * (1 - smooth(1.6, 2.25, y))) * (1 + 0.34 * smooth(1.72, 2.2, y)), g = 1 + (f / (1 + 0.34 * smooth(1.72, 2.2, y)) - 1) * 0.3; const top = 1 - 0.8 * smooth(2.17, 2.46, y);   /* the hidden top of the neck narrows to a point so it can never poke out of the head */ out.set(Math.cos(a) * halfW(y) * f * close * top, y, midZ(y) + 0.1 * (1 - top) + Math.sin(a) * halfD(y) * g * close * top); }, 56, 44);
+  const key = NECK_W + ':' + SHOULDER_W + ':' + fittedNeck;
+  if (builtNeck === key) return;
+  builtNeck = key;
+  bodyMesh.geometry.dispose();
+  bodyMesh.geometry = new THREE.ParametricGeometry((u, v, out) =>
+    torsoPoint(u * Math.PI * 2, v * BODY_H, out), 56, 44);
+  fitClothes();
 }
 const chest = add(torso, ball(1, M.patch, 0.3, 0.5, 0.16), 0, 1.22, 0.4);
 const hindFeet = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * 0.6, 0.1, 0.25); cat.add(g); const rim = add(g, ball(1, M.line, 0.216, 0.118, 0.325), 0, -0.012, 0.022); const foot = add(g, ball(1, M.patch, 0.2, 0.11, 0.31), 0, 0, 0); foot.renderOrder = 1; rim.renderOrder = 0; return g; });
@@ -467,8 +485,7 @@ const stripes = [-0.2, 0, 0.2].map(x => ({ x, mesh: makePatch(M.stripe, 3) }));
 
 // Whiskers: three separate hairs per side, each rooted at its own spot on the cheek; light over the face, coat-dark beyond it.
 const whiskers = [];
-for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-  /* ---------- [milo] outfits: hats, scarves and winter vests ---------- */
+/* ---------- [milo] outfits: hats, scarves and winter vests ---------- */
 const OUTFIT = { hat: 'none', scarf: 'none', body: 'none' };
 const cloth = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
 const outfitMeshes = [];
@@ -489,23 +506,6 @@ const hatNewYear = new THREE.Group();
 head.add(hatRed, hatNewYear);
 addOutfit('hat:santa', hatRed); addOutfit('hat:newyear', hatNewYear);
 
-// scarf: a ring round the neck with a hanging end, parented to the torso
-const scarfRed = new THREE.Group();
-{ const ring = add(scarfRed, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.115, 12, 28), cloth('#b3302a')), 0, 1.68, 0.14);
-  ring.rotation.x = Math.PI / 2;
-  const end = add(scarfRed, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.09), cloth('#b3302a')), 0.16, 1.34, 0.56);
-  end.rotation.x = -0.18; }
-const scarfGold = new THREE.Group();
-{ const ring = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.115, 12, 28), cloth('#a8261d')), 0, 1.68, 0.14);
-  ring.rotation.x = Math.PI / 2;
-  const trim = add(scarfGold, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.042, 8, 28), cloth('#d9b24c')), 0, 1.79, 0.14);
-  trim.rotation.x = Math.PI / 2;
-  const end = add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.09), cloth('#a8261d')), 0.16, 1.34, 0.56);
-  end.rotation.x = -0.18;
-  add(scarfGold, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.1), cloth('#d9b24c')), 0.17, 1.07, 0.6); }
-torso.add(scarfRed, scarfGold);
-addOutfit('scarf:red', scarfRed); addOutfit('scarf:gold', scarfGold);
-
 // bunny ears: a headband with two long ears
 const hatBunny = new THREE.Group();
 { add(hatBunny, new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.06, 10, 28), cloth('#f4f0e8')), 0, 0.42, 0).rotation.x = Math.PI / 2;
@@ -515,8 +515,8 @@ const hatBunny = new THREE.Group();
     const inner = add(hatBunny, new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cloth('#f2b7c0')), side * 0.2, 0.84, 0.06);
     inner.scale.set(0.07, 0.3, 0.05); inner.rotation.z = -side * 0.22;
   }
-  hatBunny.position.set(0, 0.46, 0.02); }
-hatBunny.children[0].rotation.x = Math.PI / 2;
+  hatBunny.position.set(0, 0.12, 0); }
+hatBunny.children[0].scale.x = HEAD_R[0] / HEAD_R[2];
 head.add(hatBunny); addOutfit('hat:bunny', hatBunny);
 
 // little crown: gold band with five points
@@ -527,81 +527,316 @@ const hatCrown = new THREE.Group();
     const a = (i / 5) * Math.PI * 2 + 0.3;
     add(hatCrown, new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 10), cloth('#e0b64a')), Math.sin(a) * 0.41, 0.31, Math.cos(a) * 0.41);
   }
-  hatCrown.position.set(0, 0.5, 0.0); }
+  hatCrown.scale.x = HEAD_R[0] / HEAD_R[2];
+  hatCrown.position.set(0, 0.54, 0); }
 head.add(hatCrown); addOutfit('hat:crown', hatCrown);
 
-// green scarf (Christmas) — same shape as the red one
-const scarfGreen = new THREE.Group();
-{ const ring = add(scarfGreen, new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.115, 12, 28), cloth('#2f7d4f')), 0, 1.68, 0.14);
-  ring.rotation.x = Math.PI / 2;
-  const end = add(scarfGreen, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.09), cloth('#2f7d4f')), 0.16, 1.34, 0.56);
-  end.rotation.x = -0.18;
-  add(scarfGreen, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.1), cloth('#f4f0e8')), 0.17, 1.07, 0.6); }
-torso.add(scarfGreen); addOutfit('scarf:green', scarfGreen);
+// Adjacent panels share their edges. Roll the hem and collar back into the fur.
+const panels = [];
+function panel(parent, color, surface, slices = 56, stacks = 6) {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), cloth(color));
+  parent.add(mesh);
+  panels.push({ mesh, surface, slices, stacks });
+}
+function fitClothes() {
+  for (const { mesh, surface, slices, stacks } of panels) {
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.ParametricGeometry(surface, slices, stacks);
+  }
+}
+function garment(name) {
+  const group = addOutfit(name, new THREE.Group());
+  torso.add(group);
+  return group;
+}
+function band(group, color, bottom, top, padding) {
+  panel(group, color, (u, v, out) => {
+    const angle = u * Math.PI * 2, level = mix(bottom, top, v);
+    // A shallow dip leaves room below the chin when the cat curls up.
+    const y = level - .115 * Math.max(0, Math.sin(angle)) ** 2;
+    torsoPoint(angle, y, out, padding(level));
+  }, 56, Math.max(4, Math.ceil((top - bottom) * 36)));
+}
+// Lift the neck edge up under the chin, with a shallow scoop at the front.
+const hemY = .54, collarY = 1.89;
+function topPanel(group, color, bottom, top) {
+  panel(group, color, (u, v, out) => {
+    const a = u * Math.PI * 2, level = mix(bottom, top, v);
+    const y = level - .145 * smooth(1.45, collarY, level) * Math.max(0, Math.sin(a)) ** 2;
+    const tuck = 1 - smooth(hemY, hemY + .04, level) + smooth(collarY - .045, collarY, level);
+    torsoPoint(a, y, out, .028 - .04 * tuck);
+  }, 56, Math.max(5, Math.ceil((top - bottom) * 36)));
+}
+function vest(name, colors) {
+  const group = garment('body:' + name);
+  let bottom = hemY;
+  for (const [top, color] of colors) {
+    topPanel(group, color, bottom, top);
+    bottom = top;
+  }
+}
+vest('red', [[collarY, '#b5322e']]);
+vest('newyear', [[.65, '#d9b24c'], [collarY - .09, '#9d231c'], [collarY, '#d9b24c']]);
+vest('stripe', Array.from({ length: 9 }, (_, i) =>
+  [mix(hemY, collarY, (i + 1) / 9), i % 2 ? '#c0392b' : '#f4f0e8']));
 
-// striped sweater: cream vest plus red bands
-const vestStripeBase = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#f4f0e8'));
-const vestStripeBands = [0.78, 1.08, 1.38, 1.68].map(y => {
-  const band = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#c0392b'));
-  band.userData.y = y;
-  return band;
-});
-torso.add(vestStripeBase, ...vestStripeBands);
-addOutfit('body:stripe', vestStripeBase);
-vestStripeBands.forEach((band, i) => addOutfit(`body:stripe${i}`, band));
+function scarf(name, color, trim) {
+  const group = garment('scarf:' + name);
+  const fold = y => .083 - .098 * ((y - 1.76) / .13) ** 4;
+  band(group, color, 1.63, trim ? 1.81 : 1.89, fold);
+  if (trim) {
+    band(group, trim, 1.81, 1.85, fold);
+    band(group, color, 1.85, 1.89, fold);
+  }
+  // Anchor beyond the screen-right foreleg and follow the widening shoulder.
+  function end(bottom, top, tint) {
+    panel(group, tint, (u, v, out) => {
+      const y = mix(bottom, top, v);
+      const angle = Math.PI / 2 - .82 - .12 * smooth(1.1, 1.76, y);
+      torsoPoint(angle + (u - .5) * .34, y, out, .056);
+    }, 10, 24);
+  }
+  end(.97, trim ? 1.04 : 1.76, color);
+  if (trim) {
+    end(1.04, 1.095, trim);
+    end(1.095, 1.76, color);
+  }
+}
+scarf('red', '#b3302a');
+scarf('gold', '#a8261d', '#d9b24c');
+scarf('green', '#2f7d4f', '#f4f0e8');
 
-// vest: same parametric torso shell, a little larger, covering the belly to the shoulders
-const makeVestGeometry = (y0, y1, grow) => new THREE.ParametricGeometry((u, v, out) => {
-  const y = y0 + v * (y1 - y0), a = u * Math.PI * 2, close = Math.sqrt(1 - (1 - Math.min(1, y / 0.12)) ** 2);
-  const f = (1 + (NECK_W - 1) * smooth(1.15, 1.95, y)) * (1 + (SHOULDER_W - 1) * smooth(0.55, 1.4, y) * (1 - smooth(1.6, 2.25, y))) * (1 + 0.34 * smooth(1.72, 2.2, y));
-  const g = 1 + (f / (1 + 0.34 * smooth(1.72, 2.2, y)) - 1) * 0.3, top = 1 - 0.8 * smooth(2.17, 2.46, y);
-  out.set(Math.cos(a) * halfW(y) * f * close * top * grow, y, midZ(y) + 0.1 * (1 - top) + Math.sin(a) * halfD(y) * g * close * top * grow);
-}, 48, 24);
-const vestRed = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#b5322e'));
-const vestNewYear = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#9d231c'));
-const vestTrim = new THREE.Mesh(new THREE.BufferGeometry(), cloth('#d9b24c'));
-torso.add(vestRed, vestNewYear, vestTrim);
-addOutfit('body:red', vestRed); addOutfit('body:newyear', vestNewYear); addOutfit('body:newyear-trim', vestTrim);
-let vestKey = '';
-function rebuildVests() {
-  const key = `${NECK_W}:${SHOULDER_W}`;
-  if (key === vestKey) return;
-  vestKey = key;
-  for (const mesh of [vestRed, vestNewYear, vestTrim]) { mesh.geometry.dispose(); }
-  vestRed.geometry = makeVestGeometry(0.62, 1.55, 1.12);
-  vestNewYear.geometry = makeVestGeometry(0.62, 1.55, 1.12);
-  vestTrim.geometry = makeVestGeometry(0.6, 0.72, 1.14);
-  vestStripeBase.geometry = makeVestGeometry(0.62, 1.55, 1.12);
-  vestStripeBands.forEach((band) => {
-    band.geometry = makeVestGeometry(band.userData.y, band.userData.y + 0.16, 1.135);
+scarf('cream', '#fff1ca', '#e3ad57');
+scarf('sun', '#ffda48', '#fff4b0');
+scarf('navy', '#162448', '#f3b942');
+scarf('mint', '#adffdf', '#ffffff');
+scarf('plum', '#481448', '#ef99bd');
+scarf('ice', '#b2f5ff', '#ffffff');
+
+// Each hat sits in head-local coordinates. Build only the styles actually worn.
+const hats = {
+  sailor(h) {
+    h.drum('#fff9ec', .57, .45, .28, .14);
+    h.drum('#213661', .5, .49, .09, .06);
+    h.oval('#e8a52c', 0, .16, .52, .085, .085, .04);
+  },
+  wizard(h) {
+    h.oval('#332060', 0, .04, 0, .72, .07, .58);
+    h.drum('#54319b', .015, .47, .86, .46).rotation.z = -.14;
+    h.drum('#ffc84d', .39, .45, .10, .14);
+    h.oval('#ffdb54', .06, .88, 0, .09, .09, .09);
+  },
+  berry(h) {
+    h.oval('#cf2751', 0, .14, 0, .6, .23, .53).rotation.z = .16;
+    for (const side of [-1, 1]) {
+      h.oval('#388454', side * .12, .39, 0, .18, .065, .09).rotation.z = side * .42;
+      h.oval('#ffe2a1', side * .25, .17, .47, .035, .05, .025);
+    }
+    h.oval('#ffe2a1', 0, .22, .49, .035, .05, .025);
+  },
+  bee(h) {
+    h.oval('#ffc32b', 0, .075, 0, .52, .12, .46);
+    for (const side of [-1, 1]) {
+      h.drum('#422638', .033, .036, .47, .35, side * .23).rotation.z = -side * .35;
+      h.oval('#ffbf18', side * .31, .58, 0, .115, .115, .115);
+    }
+  },
+  forest(h) {
+    h.oval('#945123', 0, .06, 0, .56, .12, .52);
+    h.oval('#cd7932', 0, .14, 0, .47, .32, .44);
+    h.drum('#63341d', .05, .08, .22, .5).rotation.z = .25;
+    h.oval('#81b837', .16, .51, 0, .23, .08, .13).rotation.z = .39;
+  },
+  chef(h) {
+    h.drum('#fff6e0', .47, .5, .35, .19);
+    for (const x of [-.32, 0, .32]) {
+      h.oval('#fffdf5', x, x ? .48 : .57, 0, .34, .3, .45);
+    }
+  },
+  detective(h) {
+    h.oval('#724126', 0, .07, .29, .55, .055, .48);
+    h.oval('#c88749', 0, .1, 0, .57, .32, .5);
+    h.oval('#754020', 0, .43, 0, .09, .06, .08);
+    for (const s of [-1, 1]) h.oval('#95542a', s * .39, .22, .12, .12, .26, .25).rotation.z = s * .6;
+  },
+  pumpkin(h) {
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      h.oval(i % 2 ? '#e56819' : '#ff9221', .32 * Math.sin(a), .16, .28 * Math.cos(a), .25, .25, .24);
+    }
+    h.drum('#477134', .065, .12, .27, .44).rotation.z = -.25;
+  },
+  snow(h) {
+    h.oval('#659ddc', 0, .11, 0, .5, .4, .46);
+    h.oval('#fff9ec', 0, .08, 0, .58, .115, .53);
+    h.oval('#fff9ec', 0, .57, 0, .17, .17, .17);
+  },
+  frog(h) {
+    h.oval('#76c542', 0, .13, 0, .55, .25, .49);
+    for (const s of [-1, 1]) {
+      h.oval('#76c542', s * .27, .36, .18, .19, .19, .18);
+      h.oval('#ffffeb', s * .27, .38, .3, .143, .143, .09);
+      h.oval('#203329', s * .27, .4, .38, .07, .09, .04);
+    }
+  },
+  garden(h) {
+    h.oval('#f5c465', 0, .05, 0, .82, .065, .66);
+    h.drum('#efae50', .37, .46, .3, .21);
+    h.drum('#a63750', .44, .46, .09, .14);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      h.oval('#fffbed', .28 + .1 * Math.sin(a), .19 + .1 * Math.cos(a), .4, .069, .069, .04);
+    }
+    h.oval('#f39218', .28, .19, .44, .074, .074, .045);
+  },
+};
+function ensureHat(style) {
+  const name = 'hat:' + style;
+  if (!Object.prototype.hasOwnProperty.call(hats, style) || outfitMeshes.some(entry => entry.name === name)) return;
+  const group = addOutfit(name, new THREE.Group());
+  group.position.y = .5;
+  head.add(group);
+  hats[style]({
+    oval(color, x, y, z, w, height, depth) {
+      const mesh = add(group, new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), cloth(color)), x, y, z);
+      mesh.scale.set(w, height, depth);
+      return mesh;
+    },
+    drum(color, top, bottom, height, y, x = 0) {
+      return add(group, new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, height, 32), cloth(color)), x, y, 0);
+    },
   });
 }
-function applyOutfit(o) {
-  if (o && typeof o === 'object') Object.assign(OUTFIT, o);
-  rebuildVests();
-  const on = {
-    'hat:santa': OUTFIT.hat === 'santa',
-    'hat:newyear': OUTFIT.hat === 'newyear',
-    'scarf:red': OUTFIT.scarf === 'red',
-    'scarf:gold': OUTFIT.scarf === 'gold',
-    'body:red': OUTFIT.body === 'red',
-    'body:newyear': OUTFIT.body === 'newyear',
-    'body:newyear-trim': OUTFIT.body === 'newyear',
-    'hat:bunny': OUTFIT.hat === 'bunny',
-    'hat:crown': OUTFIT.hat === 'crown',
-    'scarf:green': OUTFIT.scarf === 'green',
-    'body:stripe': OUTFIT.body === 'stripe',
-    'body:stripe0': OUTFIT.body === 'stripe',
-    'body:stripe1': OUTFIT.body === 'stripe',
-    'body:stripe2': OUTFIT.body === 'stripe',
-    'body:stripe3': OUTFIT.body === 'stripe',
-  };
-  for (const { name, mesh } of outfitMeshes) mesh.visible = !!on[name];
-  // the chest fluff pokes through a vest, so tuck it away while one is worn
-  if (chest) chest.visible = OUTFIT.body === 'none';
+
+// One fitted mesh and one reusable texture for all printed tops.
+// Keep the collar solid so the scarf reads clearly at desktop size.
+const prints = {
+  sailor: ['#143767', '#fff8df'], wizard: ['#482374', '#ffd75a'],
+  berry: ['#bc214f', '#ffe9ac'], bee: ['#ffca28', '#513128'],
+  forest: ['#165038', '#9ad591'], chef: ['#fff5dc', '#322a3b'],
+  detective: ['#e3ac67', '#83412b'], pumpkin: ['#ff9426', '#502236'],
+  snow: ['#87cef6', '#ffffff'], royal: ['#78173f', '#efb740'],
+  frog: ['#a5dc57', '#498942'], garden: ['#135969', '#fff6d9'],
+};
+const printed = garment('body:printed');
+const fabric = document.createElement('canvas');
+fabric.width = 1024;
+fabric.height = 192;
+const fabricMap = new THREE.CanvasTexture(fabric);
+fabricMap.wrapS = THREE.RepeatWrapping;
+topPanel(printed, '#ffffff', hemY, collarY);
+printed.children[0].material.map = fabricMap;
+let lastPrint;
+function paintTop(style) {
+  if (lastPrint === style) return;
+  const [base, ink] = prints[style];
+  const g = fabric.getContext('2d');
+  const { width, height } = fabric;
+  g.fillStyle = base;
+  g.fillRect(0, 0, width, height);
+  g.fillStyle = g.strokeStyle = ink;
+  g.fillRect(0, 170, width, 10);
+  function dot(x, y, r, color = ink) {
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fillStyle = color;
+    g.fill();
+    g.fillStyle = ink;
+  }
+  function polygon(points) {
+    g.beginPath();
+    for (const [x, y] of points) g.lineTo(x, y);
+    g.closePath();
+    g.fill();
+  }
+  if (style === 'bee' || style === 'sailor') {
+    for (const y of [62, 113]) g.fillRect(0, y, width, style === 'bee' ? 28 : 14);
+  } else if (style === 'detective') {
+    g.globalAlpha = .65;
+    for (let x = 0; x < width; x += 64) {
+      g.fillRect(x, 0, 13, height);
+      g.fillRect(x + 19, 0, 3, height);
+    }
+    for (const y of [62, 122]) {
+      g.fillRect(0, y, width, 13);
+      g.fillRect(0, y + 19, width, 3);
+    }
+    g.globalAlpha = 1;
+  } else if (style === 'chef') {
+    for (const x of [150, 362, 662, 874]) {
+      for (const y of [64, 105, 146]) dot(x, y, 10);
+    }
+    g.fillRect(0, 170, width, 10);
+  } else {
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 16; i++) {
+      g.save();
+      g.translate(16 + i * 64 + row * 32, 74 + row * 60);
+      switch (style) {
+        case 'wizard':
+          polygon(Array.from({ length: 10 }, (_, k) => {
+            const a = k * Math.PI / 5, r = k % 2 ? 10 : 23;
+            return [r * Math.sin(a), -r * Math.cos(a)];
+          }));
+          break;
+        case 'forest':
+          polygon([[-21, 18], [0, -23], [21, 18]]);
+          g.fillRect(-4, 17, 8, 8);
+          break;
+        case 'berry':
+          g.beginPath();
+          g.ellipse(0, 0, 7, 14, .35, 0, Math.PI * 2);
+          g.fill();
+          break;
+        case 'pumpkin':
+          for (const x of [-11, 11]) polygon([[x - 8, 0], [x, -14], [x + 8, 0]]);
+          polygon([[-20, 5], [0, 12], [20, 5], [9, 19], [-9, 19]]);
+          break;
+        case 'royal':
+          polygon([[-19, 0], [0, -26], [19, 0], [0, 26]]);
+          break;
+        case 'frog':
+          dot(0, 0, 14);
+          break;
+        case 'snow':
+          for (let k = 0; k < 6; k++) {
+            g.rotate(Math.PI / 3);
+            g.fillRect(-3, 0, 6, 23);
+            dot(0, 18, 5);
+          }
+          break;
+        case 'garden':
+          for (let k = 0; k < 6; k++) {
+            g.rotate(Math.PI / 3);
+            dot(0, 13, 8);
+          }
+          dot(0, 0, 8, '#ffb52d');
+          break;
+      }
+      g.restore();
+    }
+  }
+  fabricMap.needsUpdate = true;
+  lastPrint = style;
 }
 
-const pivot = new THREE.Group(); head.add(pivot);
+function applyOutfit(o) {
+  if (o && typeof o === 'object') Object.assign(OUTFIT, o);
+  const fitted = OUTFIT.body !== 'none' || OUTFIT.scarf !== 'none';
+  if (fitted !== fittedNeck) {
+    fittedNeck = fitted;
+    buildBody();
+  }
+  ensureHat(OUTFIT.hat);
+  const hasPrint = Object.prototype.hasOwnProperty.call(prints, OUTFIT.body);
+  if (hasPrint) paintTop(OUTFIT.body);
+  for (const { name, mesh } of outfitMeshes) {
+    const [slot, style] = name.split(':');
+    mesh.visible = mesh === printed ? hasPrint : OUTFIT[slot] === style;
+  }
+}
+
+for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+  const pivot = new THREE.Group(); head.add(pivot);
   const pts = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(s * 0.24, 0.005, 0), V(s * 0.44, -0.075, 0)).getPoints(14);
   pivot.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(0, 7)), 8, 0.008, 5), M.whisker));
   pivot.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(6)), 10, 0.008, 5), M.whiskerOut));
@@ -655,7 +890,7 @@ for (const side of ['L', 'R']) {
   const rim = makeSausage(M.line, 1), core = makeSausage(M.leg, 2); scene.add(rim, core);
   const root = ball(1, M.fur); scene.add(root);                       // closes the top of the leg inside the chest
   const foot = new THREE.Group(); scene.add(foot); const fr = add(foot, ball(1, M.line, 0.216, 0.118, 0.325), 0, -0.012, 0.022), ff = add(foot, ball(1, M.patch, 0.2, 0.11, 0.31), 0, 0, 0); fr.renderOrder = 2; ff.renderOrder = 3;
-  paws[side] = { side, rim, core, foot, root, pos: REST[side].clone(), to: REST[side].clone(), from: V(0, 0, 0), tapAt: -1e9, landed: true, landedAt: -1e9, pending: null, held: 0, mode: 'rest' };
+  paws[side] = { side, rim, core, foot, root, pos: REST[side].clone(), to: REST[side].clone(), from: V(0, 0, 0), tapAt: -1e9, landed: true, landedAt: -1e9, pending: null, held: 0, faceReach: 0, mode: 'rest' };
 }
 const tmpC = V(0, 0, 0), curve = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(0, 0, 0), V(0, 0, 0));
 const legRadius = t => LEG_R * mix(1.6, 0.8, smooth(0, 0.8, t)), // [milo] the outline shrinks away at the shoulder so it never draws a seam across the chest
@@ -666,6 +901,11 @@ function drawLimb(p, shoulder) {
   const dx = tip.x - shoulder.x, dz = tip.z - shoulder.z, drop = shoulder.y - tip.y, slack = clamp(1 - drop / 1.25, 0, 1), far = Math.hypot(dx, dz);
   curve.v0.copy(shoulder); curve.v2.copy(tip);
   curve.v1.set(shoulder.x + dx * 0.5 + s * (0.1 * slack + 0.04 * far), tip.y + drop * (0.5 - 0.35 * slack) + 0.16 * far, shoulder.z + dz * 0.5 + 0.08 + 0.45 * slack + 0.1 * far);
+  // Fold the elbow down and forward as the paw approaches the muzzle.
+  const bend = p.faceReach * smooth(.45, 1.25, p.pos.y);
+  curve.v1.y -= .88 * bend;
+  curve.v1.z += .34 * bend;
+  curve.v1.x += s * .15 * bend;
   // Standing on the desk, the leg bows forward just enough to sit in front of the chest so its outline shows; reaching out, the outline thins.
   const out = smooth(0.6, 1.0, far), lifted = smooth(0.25, 0.7, p.pos.y);   // a lifted paw keeps a full outline
   { const fr = p.foot.children[0]; fr.position.set(0, -0.012 - 0.024 * lifted, 0.022 * (1 - lifted)); fr.scale.set(0.216 - 0.01 * lifted, 0.118, 0.325 - 0.01 * lifted); } curve.v1.z = mix(Math.max(curve.v1.z, tip.z + 0.32), curve.v1.z, Math.max(out, lifted)); RIM_W = mix(0.03, 0.013, Math.max(out, lifted));
@@ -910,8 +1150,8 @@ function frame() {
   { const w = (t - (S.wokeAt || -1e9)) / 750; S.shake = w > 0.15 && w < 1 ? Math.sin(w * 26) * 0.16 * (1 - w) : 0; }
   head.rotation.set(S.nod + S.thump * (0.05 + 0.05 * fast), S.turn + S.shake, S.tilt);
   head.position.x = 0.04 * grooming - 0.05 * curling;
-  head.position.z = 0.1 - fwd * 0.5 + 0.22 * loaf + 0.3 * curl;
-  head.position.y = (2.3 * P.bodyH + P.neck) * (1 - 0.32 * loaf - 0.22 * curl - 0.16 * S.low) + breath * 0.018 + bounce * 0.09 - (asleep ? 0.14 : 0) - S.thump * 0.02;
+  head.position.z = 0.1 - fwd * 0.5 + 0.12 * loaf + 0.18 * curl;
+  head.position.y = (2.3 * P.bodyH + P.neck) * (1 - 0.29 * loaf - 0.19 * curl - 0.16 * S.low) + breath * 0.018 + bounce * 0.09 - (asleep ? 0.14 : 0) - S.thump * 0.02;
   { const py = head.position.y; headFix.matrix.set(1, -sx, 0, sx * py,  0, 1, 0, 0,  0, -fwd, 1, fwd * py,  0, 0, 0, 1); }
   const flick = S.act === 'ear' ? Math.sin((S.actUntil - t) / 420 * Math.PI * 2) * 0.28 : 0;
   { const relax = S.lidDir < 0 ? 0.2 * smooth(0.5, 1, S.lid) : 0; ears[0].rotation.z = 0.24 + relax + flick; ears[1].rotation.z = -0.24 - relax - flick * 0.5; ears[0].rotation.x = ears[1].rotation.x = -0.32 * fast; }
@@ -940,6 +1180,7 @@ function frame() {
   }
 
   // paws
+  const tuck = Math.min(1, loaf + curl);
   for (const side of ['L', 'R']) {
     const p = paws[side], since = t - p.tapAt;
     if (since < STRIKE) {
@@ -950,13 +1191,31 @@ function frame() {
       if (p.held) { p.pos.x += (p.to.x - p.pos.x) * ease(30); p.pos.z += (p.to.z - p.pos.z) * ease(30); p.pos.y += (p.to.y - 0.04 - p.pos.y) * ease(30); }
       else if (side === MOUSE_PAW && mouseOn && since > STRIKE + 110) { p.mode = 'mouse'; tmpGoal.copy(mouseGroup.position); tmpGoal.y = 0.3 - (S.mouseDown ? 0.05 : 0); tmpGoal.z += 0.02; p.pos.lerp(tmpGoal, ease(16)); }
       else if (licking && side === 'R' && since > STRIKE + 110) { p.mode = 'lick'; head.getWorldPosition(tmpGoal); tmpGoal.x += 0.06; tmpGoal.y += -0.5 * P.headSize - Math.sin(t / 140) * 0.06; tmpGoal.z += 0.66 * P.headSize; p.pos.lerp(tmpGoal, ease(12)); }
-      else if (grooming && side === 'R' && since > STRIKE + 110) { p.mode = 'groom'; tmpGoal.set(0.48 * P.bodyW, 1.38 * P.bodyH + Math.sin(t / 170) * 0.035, 0.68); p.pos.lerp(tmpGoal, ease(10)); }
-      else if ((loaf > 0.03 || curl > 0.03) && since > STRIKE + 110) { p.mode = 'tuck'; tmpGoal.set((side === 'L' ? -1 : 1) * 0.1, 0.18, 0.48 + 0.08 * curl); p.pos.lerp(tmpGoal, ease(8)); }
+      else if (grooming && side === 'R' && since > STRIKE + 110) {
+        p.mode = 'groom';
+        head.getWorldPosition(tmpGoal);
+        tmpGoal.x += .42 * P.headSize;
+        tmpGoal.y += (-.62 + .12 * Math.sin(t / 170)) * P.headSize;
+        tmpGoal.z += .65 * P.headSize;
+        p.pos.lerp(tmpGoal, ease(10));
+      }
+      else if (tuck > .01 && since > STRIKE + 110 && !hover) {
+        // Keep both paws on the desk in front of the expanding chest, even mid-transition.
+        p.mode = 'tuck';
+        const gap = Math.max(.22 * FOOT, .215 * P.legGap);
+        const front = cat.position.z + torso.scale.z * (frontZ(.6) + (OUTFIT.body === 'none' ? 0 : .028));
+        tmpGoal.set(side === 'L' ? -gap : gap, .11 * FOOT, front + .21 * FOOT + .03 * curl);
+        tmpGoal.lerp(REST[side], 1 - tuck);
+        p.pos.lerp(tmpGoal, ease(12));
+      }
       else if (swat && side === (S.pointer && S.pointer.x > 0 ? 'R' : 'L') && since > STRIKE + 110) { p.mode = 'swat'; tmpGoal.set((side === 'L' ? -1 : 1) * 0.62, 1.25, 1.05); p.pos.lerp(tmpGoal, ease(26)); }
       else if (stretching && since > STRIKE + 110) { p.mode = 'rest'; tmpGoal.copy(REST[side]); tmpGoal.z += 0.85; p.pos.lerp(tmpGoal, ease(8)); }
       else if (since > STRIKE + 110) { p.mode = hover ? 'up' : 'rest'; const goal = hover ? tmpGoal.copy(UP[side]) : REST[side]; if (hover) goal.z += fwd * 0.6; p.pos.lerp(goal, ease(hover ? 20 : 9)); if (hover) p.pos.y += Math.sin(t / 240 + (side === 'L' ? 0 : 1.8)) * 0.004; }
     }
     shoulderW.copy(SHOULDER[side]); shoulderW.x += sx * shoulderW.y; shoulderW.z += fwd * shoulderW.y; shoulderW.y = shoulderW.y * (1 - fwd * fwd * 0.35) * squat + breath * 0.02 + bounce * 0.06;
+    shoulderW.z += tuck * .11;
+    const faceReach = p.mode === 'lick' || p.mode === 'groom';
+    p.faceReach += (Number(faceReach) - p.faceReach) * ease(12);
     drawLimb(p, shoulderW);
   }
 
@@ -1151,6 +1410,6 @@ return {
   state() { const t = performance.now(); return sleeping(t) ? 'sleeping' : S.pet || t < S.happyUntil ? 'petting' : t - S.lastKey < 3000 ? 'typing' : mouseGroup.visible && t - S.lastMouse < 2200 ? 'mouse' : 'idle'; },
   idleAction() { return S.act || ''; },
   fastForwardToSleep() { S.sleepAt = performance.now(); S.lastKey = S.lastMouse = -1e9; },
-  destroy() { dead = true; afterRender = null; clearInterval(letGo); clearInterval(renderTimer); clearTimeout(pauseTimer); cancelAnimationFrame(raf); offs.forEach(f => f()); S.chips.forEach(c => c.el.remove()); zzz.remove(); renderer.domElement.remove(); renderer.dispose(); },
+  destroy() { dead = true; afterRender = null; clearInterval(letGo); clearInterval(renderTimer); clearTimeout(pauseTimer); cancelAnimationFrame(raf); offs.forEach(f => f()); S.chips.forEach(c => c.el.remove()); zzz.remove(); fabricMap.dispose(); renderer.domElement.remove(); renderer.dispose(); },
 };
 };

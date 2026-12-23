@@ -1,9 +1,13 @@
 use crate::config::{save_settings, ui_language, AppSettings};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Listener, Manager};
+
+// Keep native Quit accessible until the renderer reports usable hit regions.
+pub(crate) static PET_READY: AtomicBool = AtomicBool::new(false);
 
 struct TrayLabels {
     show_pet: &'static str,
@@ -88,7 +92,7 @@ pub fn setup_tray(app: &AppHandle, settings: Arc<Mutex<AppSettings>>) -> tauri::
         if let Ok(s) = serde_json::from_str::<AppSettings>(event.payload()) {
             let _ = sync_lock.set_checked(s.click_through_locked);
             if let Some(tray) = sync_app.tray_by_id("cat-tray") {
-                let _ = tray.set_visible(s.show_tray_icon);
+                let _ = tray.set_visible(s.show_tray_icon || !PET_READY.load(Ordering::Relaxed));
             }
             let labels = tray_labels(ui_language(&s));
             let _ = sync_show.set_text(labels.show_pet);
@@ -139,7 +143,7 @@ pub fn setup_tray(app: &AppHandle, settings: Arc<Mutex<AppSettings>>) -> tauri::
         })
         .build(app)?;
 
-    if !initial_show_tray {
+    if !initial_show_tray && PET_READY.load(Ordering::Relaxed) {
         let _ = tray.set_visible(false);
     }
 

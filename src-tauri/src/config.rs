@@ -146,14 +146,19 @@ impl AppSettings {
         ) {
             self.sfx_keyboard = sfx_keyboard_default();
         }
-        if !matches!(self.outfit_hat.as_str(), "none" | "santa" | "newyear" | "bunny" | "crown") {
-            self.outfit_hat = none_text();
-        }
-        if !matches!(self.outfit_scarf.as_str(), "none" | "red" | "gold" | "green") {
-            self.outfit_scarf = none_text();
-        }
-        if !matches!(self.outfit_body.as_str(), "none" | "red" | "newyear" | "stripe") {
-            self.outfit_body = none_text();
+        // Validate against the same catalog used to populate the settings menu.
+        static OUTFITS: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+        let catalog = OUTFITS.get_or_init(|| {
+            serde_json::from_str(include_str!("../../src/outfits.json")).expect("invalid outfit catalog")
+        });
+        for (slot, item) in [
+            ("hat", &mut self.outfit_hat),
+            ("scarf", &mut self.outfit_scarf),
+            ("body", &mut self.outfit_body),
+        ] {
+            if catalog[slot].get(item.as_str()).is_none() {
+                *item = none_text();
+            }
         }
         self.sleep_minutes = self.sleep_minutes.min(120);
         self.reminder_interval_minutes = self.reminder_interval_minutes.clamp(1, 1440);
@@ -324,6 +329,9 @@ pub fn save_settings(settings: &AppSettings) {
 
 #[cfg(windows)]
 pub fn set_autostart(enabled: bool) -> Result<(), String> {
+    if enabled && tauri::is_dev() {
+        return Err("Development builds require Vite and cannot start at login".into());
+    }
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::System::Registry::{

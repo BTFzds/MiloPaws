@@ -1,5 +1,9 @@
 #![recursion_limit = "256"]
 
+// A release depending on Vite cannot start at login.
+#[cfg(not(debug_assertions))]
+const _: () = assert!(!tauri::is_dev(), "Use npm run tauri:build or enable tauri/custom-protocol");
+
 mod cats;
 mod config;
 mod input_hook;
@@ -505,8 +509,8 @@ fn update_settings(
     s.reminder_text = patch.reminder_text;
     s.reminder_interval_minutes = patch.reminder_interval_minutes;
 
-    if prev_autostart != s.autostart {
-        let _ = set_autostart(s.autostart);
+    if prev_autostart != s.autostart && set_autostart(s.autostart).is_err() {
+        s.autostart = prev_autostart;
     }
 
     if let Some(win) = app.get_webview_window("main") {
@@ -922,7 +926,7 @@ fn open_release_page() {
 }
 
 #[tauri::command]
-fn set_hit_regions(state: State<'_, AppState>, regions: Vec<[f64; 4]>) {
+fn set_hit_regions(app: AppHandle, state: State<'_, AppState>, regions: Vec<[f64; 4]>) {
     let mut sanitized: Vec<[f64; 4]> = Vec::new();
     for rect in regions.into_iter().take(8) {
         let x = rect[0].clamp(0.0, 1.0);
@@ -935,6 +939,11 @@ fn set_hit_regions(state: State<'_, AppState>, regions: Vec<[f64; 4]>) {
     }
     if sanitized.is_empty() {
         sanitized = default_regions();
+    } else if !tray::PET_READY.swap(true, Ordering::Relaxed) {
+        let show = state.settings.lock().unwrap().show_tray_icon;
+        if let Some(icon) = app.tray_by_id("cat-tray") {
+            let _ = icon.set_visible(show);
+        }
     }
     *state.hit_regions.lock().unwrap() = sanitized;
 }
@@ -1247,7 +1256,7 @@ fn run_inner(_restarting: bool) {
             let handle = app.handle().clone();
             let s = settings_setup.lock().unwrap().clone();
 
-            if s.autostart {
+            if s.autostart && !tauri::is_dev() {
                 // Re-register under the new name after the 7paws rename.
                 let _ = set_autostart(true);
             }
