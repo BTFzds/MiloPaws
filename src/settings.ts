@@ -1,3 +1,4 @@
+import outfits from "./outfits.json";
 import "./style.css";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -271,9 +272,29 @@ function syncMcpClient() {
   mcpLocation.textContent = t("menu.mcpLocation", { path: info.location });
 }
 
+const presetGrid = document.querySelector<HTMLDivElement>(".outfit-presets")!;
+function populateOutfits() {
+  const lang = { "zh-CN": 0, "zh-TW": 1, en: 2 }[currentLanguage()];
+  for (const [select, items] of [
+    [outfitHatInput, outfits.hat], [outfitScarfInput, outfits.scarf], [outfitBodyInput, outfits.body],
+  ] as const) {
+    select.replaceChildren(...Object.entries(items).map(([id, labels]) => new Option(labels[lang], id)));
+  }
+  presetGrid.replaceChildren(...outfits.presets.map(([hat, scarf, body, ...labels]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn ghost";
+    button.textContent = labels[lang];
+    button.dataset.outfit = [hat, scarf, body].join("|");
+    button.onclick = () => void saveSettings({ outfitHat: hat, outfitScarf: scarf, outfitBody: body });
+    return button;
+  }));
+}
+
 function applyLanguageSetting(setting: string) {
   setLanguage(resolveLanguage(setting));
   applyStaticI18n();
+  populateOutfits();
   document.title = t("app.settingsTitle");
   colorHex.setAttribute("aria-label", t("menu.colorValue"));
   mcpCopyBtn.textContent = t("menu.copy");
@@ -890,6 +911,10 @@ function syncControls() {
   outfitHatInput.value = settings.outfitHat;
   outfitScarfInput.value = settings.outfitScarf;
   outfitBodyInput.value = settings.outfitBody;
+  const outfit = [settings.outfitHat, settings.outfitScarf, settings.outfitBody].join("|");
+  for (const button of presetGrid.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.outfit === outfit));
+  }
   sfxVolumeInput.value = String(settings.sfxVolume);
   if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(settings.sfxVolume * 100)}%`;
   idleActionsInput.checked = settings.idleActions;
@@ -1270,12 +1295,6 @@ function bindControls() {
   outfitBodyInput.addEventListener("change", () => {
     void saveSettings({ outfitBody: outfitBodyInput.value });
   });
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-outfit]")) {
-    button.addEventListener("click", () => {
-      const [hat, scarf, body] = (button.dataset.outfit || "none|none|none").split("|");
-      void saveSettings({ outfitHat: hat, outfitScarf: scarf, outfitBody: body });
-    });
-  }
   sfxVolumeInput.addEventListener("input", () => {
     if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(Number(sfxVolumeInput.value) * 100)}%`;
   });
